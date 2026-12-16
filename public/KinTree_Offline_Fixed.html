@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-900 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Family Tree Studio</title>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+    }
+    /* Custom sleek scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(51, 65, 85, 0.8);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(71, 85, 105, 1);
+    }
+    .grid-bg {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .glass-panel-light {
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+  </style>
+
+<style id="offline-css">
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;user-select:none}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.6}
+.-translate-y-1\/2{transform:translateY(-50%)}
+.absolute{position:absolute}
+.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.backdrop-blur-sm{backdrop-filter:blur(4px)}
+.bg-cyan-500\/20{background-color:color-mix(in srgb, #06b6d4 20%, transparent)}
+.bg-cyan-600{background-color:#0891b2}
+.bg-cyan-600\/20{background-color:color-mix(in srgb, #0891b2 20%, transparent)}
+.bg-rose-500\/10{background-color:color-mix(in srgb, #f43f5e 10%, transparent)}
+.bg-rose-500\/20{background-color:color-mix(in srgb, #f43f5e 20%, transparent)}
+.bg-rose-600{background-color:#e11d48}
+.bg-slate-700{background-color:#334155}
+.bg-slate-800{background-color:#1e293b}
+.bg-slate-800\/60{background-color:color-mix(in srgb, #1e293b 60%, transparent)}
+.bg-slate-800\/80{background-color:color-mix(in srgb, #1e293b 80%, transparent)}
+.bg-slate-900{background-color:#0f172a}
+.bg-slate-900\/80{background-color:color-mix(in srgb, #0f172a 80%, transparent)}
+.bg-slate-950{background-color:#020617}
+.bg-slate-950\/80{background-color:color-mix(in srgb, #020617 80%, transparent)}
+.block{display:block}
+.border{border-width:1px;border-style:solid}
+.border-cyan-500\/30{border-color:color-mix(in srgb, #06b6d4 30%, transparent)}
+.border-cyan-500\/40{border-color:color-mix(in srgb, #06b6d4 40%, transparent)}
+.border-rose-500\/30{border-color:color-mix(in srgb, #f43f5e 30%, transparent)}
+.border-rose-500\/40{border-color:color-mix(in srgb, #f43f5e 40%, transparent)}
+.border-slate-700{border-color:#334155}
+.border-slate-700\/60{border-color:color-mix(in srgb, #334155 60%, transparent)}
+.border-slate-700\/80{border-color:color-mix(in srgb, #334155 80%, transparent)}
+.border-slate-800{border-color:#1e293b}
+.border-slate-800\/80{border-color:color-mix(in srgb, #1e293b 80%, transparent)}
+.bottom-0{bottom:0}
+.bottom-6{bottom:1.5rem}
+.col-span-2{grid-column:span 2 / span 2}
+.cursor-grab{cursor:grab}
+.cursor-pointer{cursor:pointer}
+.duration-200{transition-duration:200ms}
+.duration-300{transition-duration:300ms}
+.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}
+.fixed{position:fixed}
+.flex{display:flex}
+.flex-1{flex:1 1 0%}
+.flex-col{flex-direction:column}
+.font-bold{font-weight:700}
+.font-extrabold{font-weight:800}
+.font-medium{font-weight:500}
+.font-semibold{font-weight:600}
+.gap-1.5{gap:0.375rem}
+.gap-2{gap:0.5rem}
+.gap-4{gap:1rem}
+.grid{display:grid}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.h-10{height:2.5rem}
+.h-12{height:3rem}
+.h-16{height:4rem}
+.h-20{height:5rem}
+.h-6{height:1.5rem}
+.h-7{height:1.75rem}
+.h-8{height:2rem}
+.h-full{height:100%}
+.hidden{display:none}
+.inset-0{inset:0}
+.italic{font-style:italic}
+.items-center{align-items:center}
+.justify-between{justify-content:space-between}
+.justify-center{justify-content:center}
+.justify-end{justify-content:flex-end}
+.leading-relaxed{line-height:1.625}
+.leading-tight{line-height:1.25}
+.left-0{left:0}
+.left-3.5{left:0.875rem}
+.left-6{left:1.5rem}
+.max-h-60{max-height:60vh}
+.max-h-\[80vh\]{max-height:80vh}
+.max-w-lg{max-width:32rem}
+.max-w-md{max-width:28rem}
+.max-w-sm{max-width:24rem}
+.mb-1{margin-bottom:0.25rem}
+.mb-2{margin-bottom:0.5rem}
+.mr-1{margin-right:0.25rem}
+.mr-1.5{margin-right:0.375rem}
+.mr-2{margin-right:0.5rem}
+.mt-1{margin-top:0.25rem}
+.mt-2{margin-top:0.5rem}
+.mx-4{margin-left:1rem;margin-right:1rem}
+.mx-auto{margin-left:auto;margin-right:auto}
+.my-0.5{margin-top:0.125rem;margin-bottom:0.125rem}
+.my-1{margin-top:0.25rem;margin-bottom:0.25rem}
+.object-cover{object-fit:cover}
+.overflow-hidden{overflow:hidden}
+.overflow-y-auto{overflow-y:auto}
+.p-1.5{padding:0.375rem}
+.p-2{padding:0.5rem}
+.p-2.5{padding:0.625rem}
+.p-3{padding:0.75rem}
+.p-4{padding:1rem}
+.p-5{padding:1.25rem}
+.p-6{padding:1.5rem}
+.pb-4{padding-bottom:1rem}
+.pl-10{padding-left:2.5rem}
+.pointer-events-none{pointer-events:none}
+.pr-10{padding-right:2.5rem}
+.pt-2{padding-top:0.5rem}
+.pt-4{padding-top:1rem}
+.px-2{padding-left:0.5rem;padding-right:0.5rem}
+.px-3{padding-left:0.75rem;padding-right:0.75rem}
+.px-3.5{padding-left:0.875rem;padding-right:0.875rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.px-5{padding-left:1.25rem;padding-right:1.25rem}
+.px-6{padding-left:1.5rem;padding-right:1.5rem}
+.py-0.5{padding-top:0.125rem;padding-bottom:0.125rem}
+.py-1{padding-top:0.25rem;padding-bottom:0.25rem}
+.py-1.5{padding-top:0.375rem;padding-bottom:0.375rem}
+.py-2{padding-top:0.5rem;padding-bottom:0.5rem}
+.py-2.5{padding-top:0.625rem;padding-bottom:0.625rem}
+.py-3{padding-top:0.75rem;padding-bottom:0.75rem}
+.py-4{padding-top:1rem;padding-bottom:1rem}
+.relative{position:relative}
+.right-0{right:0}
+.right-3{right:0.75rem}
+.right-6{right:1.5rem}
+.rounded-2xl{border-radius:1rem}
+.rounded-full{border-radius:9999px}
+.rounded-xl{border-radius:.75rem}
+.shadow-2xl{box-shadow:0 25px 50px -12px rgba(0,0,0,.45)}
+.shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,.25),0 4px 6px -4px rgba(0,0,0,.2)}
+.shadow-md{box-shadow:0 4px 6px -1px rgba(0,0,0,.2),0 2px 4px -2px rgba(0,0,0,.15)}
+.shadow-xl{box-shadow:0 20px 25px -5px rgba(0,0,0,.3),0 8px 10px -6px rgba(0,0,0,.2)}
+.shrink-0{flex-shrink:0}
+.text-2xl{font-size:1.5rem}
+.text-\[10px\]{font-size:10px}
+.text-amber-400{color:#fbbf24}
+.text-base{font-size:1rem}
+.text-center{text-align:center}
+.text-cyan-300{color:#67e8f9}
+.text-cyan-400{color:#22d3ee}
+.text-emerald-400{color:#34d399}
+.text-left{text-align:left}
+.text-lg{font-size:1.125rem}
+.text-pink-400{color:#f472b6}
+.text-purple-400{color:#c084fc}
+.text-rose-200{color:#fecdd3}
+.text-rose-300{color:#fda4af}
+.text-rose-400{color:#fb7185}
+.text-sky-400{color:#38bdf8}
+.text-slate-100{color:#f1f5f9}
+.text-slate-200{color:#e2e8f0}
+.text-slate-300{color:#cbd5e1}
+.text-slate-400{color:#94a3b8}
+.text-slate-500{color:#64748b}
+.text-slate-600{color:#475569}
+.text-sm{font-size:0.875rem}
+.text-white{color:#fff}
+.text-xl{font-size:1.25rem}
+.text-xs{font-size:0.75rem}
+.top-0{top:0}
+.top-1\/2{top:50%}
+.top-4{top:1rem}
+.top-full{top:100%}
+.tracking-wide{letter-spacing:.025em}
+.tracking-wider{letter-spacing:.05em}
+.transform{transform:translateZ(0)}
+.transition{transition:all .15s ease}
+.transition-all{transition:all .15s ease}
+.transition-transform{transition:transform .3s ease-in-out}
+.translate-x-full{transform:translateX(100%)}
+.uppercase{text-transform:uppercase}
+.w-10{width:2.5rem}
+.w-12{width:3rem}
+.w-20{width:5rem}
+.w-48{width:12rem}
+.w-6{width:1.5rem}
+.w-7{width:1.75rem}
+.w-8{width:2rem}
+.w-80{width:20rem}
+.w-full{width:100%}
+.z-10{z-index:10}
+.z-20{z-index:20}
+.z-30{z-index:30}
+.z-50{z-index:50}
+.space-x-2 > :not([hidden]) ~ :not([hidden]){margin-left:0.5rem}
+.space-x-3 > :not([hidden]) ~ :not([hidden]){margin-left:0.75rem}
+.space-y-1 > :not([hidden]) ~ :not([hidden]){margin-top:0.25rem}
+.space-y-1.5 > :not([hidden]) ~ :not([hidden]){margin-top:0.375rem}
+.space-y-2 > :not([hidden]) ~ :not([hidden]){margin-top:0.5rem}
+.space-y-3 > :not([hidden]) ~ :not([hidden]){margin-top:0.75rem}
+.space-y-4 > :not([hidden]) ~ :not([hidden]){margin-top:1rem}
+.space-y-6 > :not([hidden]) ~ :not([hidden]){margin-top:1.5rem}
+.left-0{left:0}.left-6{left:1.5rem}.left-3\.5{left:.875rem}.right-0{right:0}.right-3{right:.75rem}.right-6{right:1.5rem}.bottom-0{bottom:0}.bottom-6{bottom:1.5rem}.top-0{top:0}.top-4{top:1rem}
+.max-h-\[80vh\]{max-height:80vh}
+.text-\[10px\]{font-size:10px}
+.p-1\.5{padding:.375rem}
+.px-3\.5{padding-left:.875rem;padding-right:.875rem}
+.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}
+.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}
+.mr-1\.5{margin-right:.375rem}
+.gap-1\.5{gap:.375rem}
+.w-80{width:20rem}
+.w-96{width:24rem}
+.sm\:w-96{width:24rem}
+.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}
+.sm\:px-3{padding-left:.75rem;padding-right:.75rem}
+.sm\:py-2{padding-top:.5rem;padding-bottom:.5rem}
+.bg-cyan-500\/20{background-color:color-mix(in srgb, #06b6d4 20%, transparent)}
+.bg-cyan-600{background-color:#0891b2}
+.bg-cyan-600\/20{background-color:color-mix(in srgb, #0891b2 20%, transparent)}
+.bg-rose-500\/10{background-color:color-mix(in srgb, #f43f5e 10%, transparent)}
+.bg-rose-500\/20{background-color:color-mix(in srgb, #f43f5e 20%, transparent)}
+.bg-rose-600{background-color:#e11d48}
+.bg-slate-700{background-color:#334155}
+.bg-slate-800{background-color:#1e293b}
+.bg-slate-800\/60{background-color:color-mix(in srgb, #1e293b 60%, transparent)}
+.bg-slate-800\/80{background-color:color-mix(in srgb, #1e293b 80%, transparent)}
+.bg-slate-900{background-color:#0f172a}
+.bg-slate-900\/80{background-color:color-mix(in srgb, #0f172a 80%, transparent)}
+.bg-slate-950{background-color:#020617}
+.bg-slate-950\/80{background-color:color-mix(in srgb, #020617 80%, transparent)}
+.border-cyan-500\/30{border-color:color-mix(in srgb, #06b6d4 30%, transparent)}
+.border-cyan-500\/40{border-color:color-mix(in srgb, #06b6d4 40%, transparent)}
+.border-rose-500\/30{border-color:color-mix(in srgb, #f43f5e 30%, transparent)}
+.border-rose-500\/40{border-color:color-mix(in srgb, #f43f5e 40%, transparent)}
+.border-slate-700{border-color:#334155}
+.border-slate-700\/60{border-color:color-mix(in srgb, #334155 60%, transparent)}
+.border-slate-700\/80{border-color:color-mix(in srgb, #334155 80%, transparent)}
+.border-slate-800{border-color:#1e293b}
+.border-slate-800\/80{border-color:color-mix(in srgb, #1e293b 80%, transparent)}
+.text-amber-400{color:#fbbf24}
+.text-cyan-300{color:#67e8f9}
+.text-cyan-400{color:#22d3ee}
+.text-emerald-400{color:#34d399}
+.text-pink-400{color:#f472b6}
+.text-purple-400{color:#c084fc}
+.text-rose-200{color:#fecdd3}
+.text-rose-300{color:#fda4af}
+.text-rose-400{color:#fb7185}
+.text-sky-400{color:#38bdf8}
+.text-slate-100{color:#f1f5f9}
+.text-slate-200{color:#e2e8f0}
+.text-slate-300{color:#cbd5e1}
+.text-slate-400{color:#94a3b8}
+.text-slate-500{color:#64748b}
+.text-slate-600{color:#475569}
+.text-white{color:#fff}
+.bg-gradient-to-tr{background-image:linear-gradient(to top right,var(--tw-gradient-from),var(--tw-gradient-to))}
+.from-cyan-500{--tw-gradient-from:#06b6d4}
+.to-blue-600{--tw-gradient-to:#2563eb}
+.from-slate-700{--tw-gradient-from:#334155}
+.to-slate-800{--tw-gradient-to:#1e293b}
+.ring-4{box-shadow:0 0 0 4px var(--ring-color,#334155)}
+.ring-cyan-500\/30{--ring-color:rgba(6,182,212,.3)}
+.ring-slate-700{--ring-color:#334155}
+.glass-panel{background:rgba(15,23,42,.75);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1)}
+.glass-panel-light{background:rgba(30,41,59,.85);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12)}
+.grid-bg{background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 0);background-size:24px 24px}
+.focus\:border-cyan-500:focus{border-color:#06b6d4}
+.focus\:outline-none:focus{outline:none}
+.focus\:ring-1:focus{box-shadow:0 0 0 1px currentColor}
+.group:hover .group-hover\:bg-cyan-500\/20{background-color:color-mix(in srgb, #06b6d4 20%, transparent)}
+.group:hover .group-hover\:border-cyan-500\/40{border-color:color-mix(in srgb, #06b6d4 40%, transparent)}
+.group:hover .group-hover\:text-cyan-400{color:#22d3ee}
+.hover\:bg-cyan-500:hover{background-color:#06b6d4}
+.hover\:bg-cyan-600\/40:hover{background-color:color-mix(in srgb, #0891b2 40%, transparent)}
+.hover\:bg-emerald-500\/15:hover{background-color:color-mix(in srgb, #10b981 15%, transparent)}
+.hover\:bg-purple-500\/15:hover{background-color:color-mix(in srgb, #a855f7 15%, transparent)}
+.hover\:bg-rose-500:hover{background-color:#f43f5e}
+.hover\:bg-rose-500\/15:hover{background-color:color-mix(in srgb, #f43f5e 15%, transparent)}
+.hover\:bg-rose-500\/20:hover{background-color:color-mix(in srgb, #f43f5e 20%, transparent)}
+.hover\:bg-sky-500\/15:hover{background-color:color-mix(in srgb, #0ea5e9 15%, transparent)}
+.hover\:bg-slate-700:hover{background-color:#334155}
+.hover\:bg-slate-700\/60:hover{background-color:color-mix(in srgb, #334155 60%, transparent)}
+.hover\:bg-slate-700\/80:hover{background-color:color-mix(in srgb, #334155 80%, transparent)}
+.hover\:bg-slate-800:hover{background-color:#1e293b}
+.hover\:text-rose-400:hover{color:#fb7185}
+.hover\:text-white:hover{color:#fff}
+.hover\:underline:hover{text-decoration:underline}
+.hover\:underline:hover{text-decoration:underline}
+.focus\:outline-none:focus{outline:none}
+.focus\:ring-1:focus{box-shadow:0 0 0 1px currentColor}
+.placeholder-slate-400::placeholder{color:#94a3b8;opacity:1}
+@media (min-width:640px){.sm\:block{display:block}.sm\:inline{display:inline}.sm\:col-span-1{grid-column:span 1/span 1}.sm\:w-96{width:24rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:px-3{padding-left:.75rem;padding-right:.75rem}.sm\:py-2{padding-top:.5rem;padding-bottom:.5rem}.sm\:text-sm{font-size:.875rem}}
+@media (min-width:768px){.md\:block{display:block}}
+@media (min-width:1024px){.lg\:flex{display:flex}}
+/* Local icon replacement for Font Awesome. No external icon library is used. */
+.offline-icon{display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;line-height:1;font-style:normal;font-weight:700;font-family:"Segoe UI Symbol","Noto Sans Symbols 2",sans-serif}
+.offline-icon::before{content:attr(data-icon)}
+/* Common controls */
+input,select,textarea{color:#f1f5f9;background:#0f172a;border:1px solid #334155;border-radius:.75rem}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#06b6d4;box-shadow:0 0 0 1px #06b6d4}
+select{appearance:auto}
+img{max-width:100%}
+/* Existing custom scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:rgba(15,23,42,.6)}
+::-webkit-scrollbar-thumb{background:rgba(51,65,85,.8);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:rgba(71,85,105,1)}
+/* Required utility behavior not worth encoding as one-off Tailwind rules */
+.divide-y > :not([hidden]) ~ :not([hidden]){border-top:1px solid rgba(30,41,59,.6)}
+.animate-bounce{animation:offline-bounce 1s ease-in-out infinite}
+@keyframes offline-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.animate-in{animation:offline-fade-in .2s ease-out both}
+.fade-in{animation-name:offline-fade-in}
+@keyframes offline-fade-in{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+</style>
+</head>
+<body class="h-full overflow-hidden flex flex-col antialiased bg-slate-950 text-slate-100">
+
+  <!-- Top Navigation Header -->
+  <header class="h-16 glass-panel flex items-center justify-between px-4 sm:px-6 z-20 shrink-0 border-b border-slate-800">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white font-extrabold shadow-lg shadow-cyan-500/20">
+        <span class="text-lg offline-icon" aria-hidden="true" data-icon="⌘"></span>
+      </div>
+      <div>
+        <h1 class="font-bold text-lg leading-tight tracking-wide text-white flex items-center gap-2">
+          KinTree <span class="text-xs bg-cyan-500/20 text-cyan-400 font-semibold px-2 py-0.5 rounded-full border border-cyan-500/30">Canvas 2D</span>
+        </h1>
+        <p class="text-xs text-slate-400 hidden sm:block">Interactive Family Tree Visualizer & Archivist</p>
+      </div>
+    </div>
+
+    <!-- Search & Quick Navigation -->
+    <div class="flex-1 max-w-md mx-4 relative hidden md:block">
+      <div class="relative">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm offline-icon" aria-hidden="true" data-icon="⌕"></span>
+        <input id="searchInput" type="text" placeholder="Search relative by name or year..." 
+          class="w-full bg-slate-800/80 text-sm text-slate-200 placeholder-slate-400 pl-10 pr-10 py-2 rounded-xl border border-slate-700/80 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all">
+        <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+          <span class="text-xs offline-icon" aria-hidden="true" data-icon="×"></span>
+        </button>
+      </div>
+      <!-- Search Dropdown Results -->
+      <div id="searchResults" class="hidden absolute left-0 right-0 top-full mt-2 glass-panel-light rounded-xl max-h-60 overflow-y-auto z-50 shadow-2xl divide-y divide-slate-800/60 border border-slate-700/80"></div>
+    </div>
+
+    <!-- Right Controls / Actions -->
+    <div class="flex items-center space-x-2">
+      <!-- Member Counter Stats -->
+      <div class="hidden lg:flex items-center space-x-3 text-xs bg-slate-800/60 border border-slate-700/60 rounded-xl px-3 py-1.5 mr-2">
+        <span class="text-slate-400"><span class="text-cyan-400 mr-1.5 offline-icon" aria-hidden="true" data-icon="♟"></span>Members: <strong id="statCount" class="text-white font-semibold">0</strong></span>
+        <span class="text-slate-600">|</span>
+        <span class="text-slate-400"><span class="text-purple-400 mr-1.5 offline-icon" aria-hidden="true" data-icon="▤"></span>Generations: <strong id="statGen" class="text-white font-semibold">0</strong></span>
+      </div>
+
+      <button id="addPersonTopBtn" class="bg-cyan-600 hover:bg-cyan-500 text-white font-medium text-xs sm:text-sm px-3.5 py-2 rounded-xl transition shadow-lg shadow-cyan-600/20 flex items-center gap-2">
+        <span class="offline-icon" aria-hidden="true" data-icon="＋"></span>
+        <span class="hidden sm:inline">Add Member</span>
+      </button>
+
+      <!-- Dropdown Menu for Tools -->
+      <div class="relative">
+        <button id="menuDropdownBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white p-2 sm:px-3 sm:py-2 rounded-xl border border-slate-700/80 text-sm flex items-center gap-1.5 transition">
+          <span class="offline-icon" aria-hidden="true" data-icon="⋮"></span>
+        </button>
+        <div id="menuDropdown" class="hidden absolute right-0 top-full mt-2 w-48 glass-panel-light rounded-xl shadow-2xl border border-slate-700/80 py-1.5 z-50 text-xs">
+          <button id="exportJsonBtn" class="w-full text-left px-4 py-2 hover:bg-slate-700/60 text-slate-200 flex items-center gap-2">
+            <span class="text-cyan-400 offline-icon" aria-hidden="true" data-icon="⇩"></span> Export Family Tree (JSON)
+          </button>
+          <button id="importJsonTrigger" class="w-full text-left px-4 py-2 hover:bg-slate-700/60 text-slate-200 flex items-center gap-2">
+            <span class="text-purple-400 offline-icon" aria-hidden="true" data-icon="⇧"></span> Import Family Tree
+          </button>
+          <input type="file" id="importJsonInput" class="hidden" accept=".json">
+          <button id="exportPngBtn" class="w-full text-left px-4 py-2 hover:bg-slate-700/60 text-slate-200 flex items-center gap-2">
+            <span class="text-emerald-400 offline-icon" aria-hidden="true" data-icon="▧"></span> Export Canvas (PNG)
+          </button>
+          <div class="border-t border-slate-800 my-1"></div>
+          <button id="loadSampleBtn" class="w-full text-left px-4 py-2 hover:bg-slate-700/60 text-slate-200 flex items-center gap-2">
+            <span class="text-amber-400 offline-icon" aria-hidden="true" data-icon="↶"></span> Reload Sample Tree
+          </button>
+          <button id="clearAllBtn" class="w-full text-left px-4 py-2 hover:bg-rose-500/20 text-rose-300 flex items-center gap-2">
+            <span class="text-rose-400 offline-icon" aria-hidden="true" data-icon="⌫"></span> Clear All Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Canvas Area -->
+  <main class="flex-1 relative overflow-hidden grid-bg flex">
+
+    <!-- Primary 2D Interactive Canvas -->
+    <canvas id="treeCanvas" class="w-full h-full cursor-grab active:cursor-grabbing block"></canvas>
+
+    <!-- Floating Canvas Controls (Zoom / Center / Reset) -->
+    <div class="absolute bottom-6 left-6 z-10 flex flex-col space-y-2 glass-panel p-1.5 rounded-2xl shadow-2xl border border-slate-700/60">
+      <button id="hideSpousesBtn" title="Toggle Direct Lineage Only (Hide Spouses)" class="w-10 h-10 rounded-xl hover:bg-rose-500/15 text-slate-300 hover:text-rose-400 flex items-center justify-center transition">
+        <span class="text-sm offline-icon" aria-hidden="true" data-icon="⊘"></span>
+      </button>
+      <button id="zoomInBtn" title="Zoom In" class="w-10 h-10 rounded-xl hover:bg-emerald-500/15 text-emerald-400 flex items-center justify-center transition">
+        <span class="text-sm offline-icon" aria-hidden="true" data-icon="+"></span>
+      </button>
+      <button id="zoomOutBtn" title="Zoom Out" class="w-10 h-10 rounded-xl hover:bg-amber-500/15 text-amber-400 flex items-center justify-center transition">
+        <span class="text-sm offline-icon" aria-hidden="true" data-icon="−"></span>
+      </button>
+      <button id="recenterBtn" title="Fit & Center Tree" class="w-10 h-10 rounded-xl hover:bg-sky-500/15 text-sky-400 flex items-center justify-center transition">
+        <span class="text-sm offline-icon" aria-hidden="true" data-icon="⤢"></span>
+      </button>
+      <div class="w-full border-t border-slate-800 my-0.5"></div>
+      <button id="layoutToggleBtn" title="Toggle Compact / Spacious Spacing" class="w-10 h-10 rounded-xl hover:bg-purple-500/15 text-purple-400 flex items-center justify-center transition">
+        <span class="text-sm offline-icon" aria-hidden="true" data-icon="⌘"></span>
+      </button>
+    </div>
+
+    <!-- Zoom Level Indicator Pill -->
+    <div class="absolute top-4 left-6 z-10 glass-panel px-3 py-1 rounded-full text-xs font-medium text-slate-400 border border-slate-800 pointer-events-none">
+      Zoom: <span id="zoomLevelText" class="text-cyan-400 font-semibold">100%</span>
+    </div>
+
+    <!-- Right Sidebar Inspector Panel -->
+    <aside id="inspectorPanel" class="w-80 sm:w-96 glass-panel border-l border-slate-800 h-full flex flex-col transform transition-transform duration-300 ease-in-out translate-x-full absolute right-0 top-0 bottom-0 z-30 shadow-2xl">
+      <!-- Inspector Header -->
+      <div class="p-4 border-b border-slate-800/80 flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <span class="text-cyan-400 offline-icon" aria-hidden="true" data-icon="▣"></span>
+          <h2 class="font-bold text-sm text-slate-200">Person Details</h2>
+        </div>
+        <button id="closeInspectorBtn" title="Back to tree" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition border border-slate-700/60">
+          <span class="text-sm offline-icon" aria-hidden="true" data-icon="←"></span>
+        </button>
+      </div>
+
+      <!-- Inspector Body Content -->
+      <div id="inspectorContent" class="flex-1 overflow-y-auto p-5 space-y-6">
+        <!-- Content inserted dynamically -->
+      </div>
+
+      <!-- Inspector Footer Quick Actions -->
+      <div class="p-4 border-t border-slate-800/80 glass-panel flex items-center justify-between gap-2">
+        <button id="editPersonBtn" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium py-2.5 rounded-xl border border-slate-700 transition flex items-center justify-center gap-1.5">
+          <span class="text-cyan-400 offline-icon" aria-hidden="true" data-icon="✎"></span> Edit Profile
+        </button>
+        <button id="focusRootBtn" class="bg-cyan-600/20 hover:bg-cyan-600/40 text-cyan-300 text-xs font-medium py-2.5 px-3 rounded-xl border border-cyan-500/30 transition flex items-center justify-center gap-1.5" title="Focus as root">
+          <span class="offline-icon" aria-hidden="true" data-icon="◎"></span>
+        </button>
+        <button id="deletePersonBtn" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-medium py-2.5 px-3 rounded-xl border border-rose-500/30 transition flex items-center justify-center gap-1.5" title="Delete Person">
+          <span class="offline-icon" aria-hidden="true" data-icon="⌫"></span>
+        </button>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Person Add/Edit Modal -->
+  <div id="personModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-panel-light rounded-2xl w-full max-w-lg overflow-hidden border border-slate-700/80 shadow-2xl animate-in fade-in duration-200">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 id="modalTitle" class="font-bold text-base text-white flex items-center gap-2">
+          <span class="text-cyan-400 offline-icon" aria-hidden="true" data-icon="＋"></span> Add Family Member
+        </h3>
+        <button id="closeModalBtn" class="text-slate-400 hover:text-white">
+          <span class="text-lg offline-icon" aria-hidden="true" data-icon="×"></span>
+        </button>
+      </div>
+
+      <form id="personForm" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <input type="hidden" id="formPersonId">
+        <input type="hidden" id="formRelationType">
+        <input type="hidden" id="formRelatedToId">
+        <input type="hidden" id="formUnionParents">
+
+        <div class="grid grid-cols-2 gap-4">
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs font-semibold text-slate-300 mb-1">First / Given Name *</label>
+            <input type="text" id="formFirstName" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500">
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Last / Family Name *</label>
+            <input type="text" id="formLastName" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Gender</label>
+            <select id="formGender" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other / Unknown</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Middle Name (Optional)</label>
+            <input type="text" id="formMiddleName" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500" placeholder="If applicable">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Birth Date / Year *</label>
+            <input type="text" id="formBirthDate" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500" placeholder="e.g. 1954 or 12/04/1954">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Deceased Date / Year</label>
+            <input type="text" id="formDeathDate" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500" placeholder="Leave blank if living">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Photo Avatar URL (Optional)</label>
+          <input type="url" id="formAvatarUrl" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500" placeholder="Optional image URL (online) or leave blank for offline avatar">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Birth Place / Location</label>
+          <input type="text" id="formBirthPlace" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500" placeholder="e.g. London, UK">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Bio / Notes</label>
+          <textarea id="formBio" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500" placeholder="Occupation, historical notes, stories..."></textarea>
+        </div>
+
+        <div class="pt-4 border-t border-slate-800 flex justify-end space-x-3">
+          <button type="button" id="cancelModalBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white transition shadow-lg shadow-cyan-600/20">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Dialog Modal -->
+  <div id="confirmModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-panel-light rounded-2xl w-full max-w-sm p-6 text-center border border-slate-700/80 shadow-2xl space-y-4">
+      <div class="w-12 h-12 bg-rose-500/20 text-rose-400 rounded-full flex items-center justify-center mx-auto text-xl">
+        <span class="offline-icon" aria-hidden="true" data-icon="⚠"></span>
+      </div>
+      <h3 id="confirmTitle" class="font-bold text-slate-100">Are you sure?</h3>
+      <p id="confirmMessage" class="text-xs text-slate-400">This action cannot be undone.</p>
+      <div class="flex items-center justify-center space-x-3 pt-2">
+        <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Cancel</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition shadow-lg shadow-rose-600/20">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+  <script>
+    // Default initial multi-generational family tree data
+    const SAMPLE_TREE = [
+      {
+        id: "p1",
+        firstName: "Arthur",
+        lastName: "Sterling",
+        middleName: "James",
+        gender: "male",
+        birthDate: "1925",
+        deathDate: "2008",
+        birthPlace: "Edinburgh, Scotland",
+        avatarUrl: "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22250%22%20height%3D%22250%22%20viewBox%3D%220%200%20250%20250%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%230284c7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230f172a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22250%22%20height%3D%22250%22%20rx%3D%22125%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22125%22%20cy%3D%2292%22%20r%3D%2248%22%20fill%3D%22%23e0f2fe%22%20opacity%3D%22.92%22%2F%3E%3Cpath%20d%3D%22M47%20220c9-54%2040-78%2078-78s69%2024%2078%2078%22%20fill%3D%22%23e0f2fe%22%20opacity%3D%22.92%22%2F%3E%3Ctext%20x%3D%22125%22%20y%3D%22238%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%3EAS%3C%2Ftext%3E%3C%2Fsvg%3E",
+        bio: "Founder of Sterling Clockworks. Loved watchmaking and genealogy.",
+        spouses: ["p2"],
+        children: ["p3", "p4"]
+      },
+      {
+        id: "p2",
+        firstName: "Eleanor",
+        lastName: "Vane",
+        middleName: "Rose",
+        gender: "female",
+        birthDate: "1928",
+        deathDate: "2015",
+        birthPlace: "York, UK",
+        avatarUrl: "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22250%22%20height%3D%22250%22%20viewBox%3D%220%200%20250%20250%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%237c3aed%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230f172a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22250%22%20height%3D%22250%22%20rx%3D%22125%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22125%22%20cy%3D%2292%22%20r%3D%2248%22%20fill%3D%22%23f5f3ff%22%20opacity%3D%22.92%22%2F%3E%3Cpath%20d%3D%22M47%20220c9-54%2040-78%2078-78s69%2024%2078%2078%22%20fill%3D%22%23f5f3ff%22%20opacity%3D%22.92%22%2F%3E%3Ctext%20x%3D%22125%22%20y%3D%22238%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%3EEV%3C%2Ftext%3E%3C%2Fsvg%3E",
+        bio: "Botanist and educator. Published two books on northern flora.",
+        spouses: ["p1"],
+        children: ["p3", "p4"]
+      },
+      {
+        id: "p3",
+        firstName: "Richard",
+        lastName: "Sterling",
+        middleName: "Arthur",
+        gender: "male",
+        birthDate: "1952",
+        deathDate: "",
+        birthPlace: "London, UK",
+        avatarUrl: "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22250%22%20height%3D%22250%22%20viewBox%3D%220%200%20250%20250%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%230284c7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230f172a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22250%22%20height%3D%22250%22%20rx%3D%22125%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22125%22%20cy%3D%2292%22%20r%3D%2248%22%20fill%3D%22%23e0f2fe%22%20opacity%3D%22.92%22%2F%3E%3Cpath%20d%3D%22M47%20220c9-54%2040-78%2078-78s69%2024%2078%2078%22%20fill%3D%22%23e0f2fe%22%20opacity%3D%22.92%22%2F%3E%3Ctext%20x%3D%22125%22%20y%3D%22238%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%3ERS%3C%2Ftext%3E%3C%2Fsvg%3E",
+        bio: "Architectural historian and professor at Oxford.",
+        parents: ["p1", "p2"],
+        spouses: ["p5"],
+        children: ["p6", "p7"]
+      },
+      {
+        id: "p4",
+        firstName: "Margaret",
+        lastName: "Sterling",
+        middleName: "Elizabeth",
+        gender: "female",
+        birthDate: "1956",
+        deathDate: "",
+        birthPlace: "London, UK",
+        avatarUrl: "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22250%22%20height%3D%22250%22%20viewBox%3D%220%200%20250%20250%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%237c3aed%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230f172a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22250%22%20height%3D%22250%22%20rx%3D%22125%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22125%22%20cy%3D%2292%22%20r%3D%2248%22%20fill%3D%22%23f5f3ff%22%20opacity%3D%22.92%22%2F%3E%3Cpath%20d%3D%22M47%20220c9-54%2040-78%2078-78s69%2024%2078%2078%22%20fill%3D%22%23f5f3ff%22%20opacity%3D%22.92%22%2F%3E%3Ctext%20x%3D%22125%22%20y%3D%22238%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%3EMS%3C%2Ftext%3E%3C%2Fsvg%3E",
+        bio: "Senior diplomat and advocate for global literacy.",
+        parents: ["p1", "p2"],
+        spouses: [],
+        children: []
+      },
+      {
+        id: "p5",
+        firstName: "Clara",
+        lastName: "Bennett",
+        middleName: "Anne",
+        gender: "female",
+        birthDate: "1955",
+        deathDate: "",
+        birthPlace: "Cambridge, UK",
+        avatarUrl: "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22250%22%20height%3D%22250%22%20viewBox%3D%220%200%20250%20250%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%237c3aed%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230f172a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22250%22%20height%3D%22250%22%20rx%3D%22125%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22125%22%20cy%3D%2292%22%20r%3D%2248%22%20fill%3D%22%23f5f3ff%22%20opacity%3D%22.92%22%2F%3E%3Cpath%20d%3D%22M47%20220c9-54%2040-78%2078-78s69%2024%2078%2078%22%20fill%3D%22%23f5f3ff%22%20opacity%3D%22.92%22%2F%3E%3Ctext%20x%3D%22125%22%20y%3D%22238%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%3ECB%3C%2Ftext%3E%3C%2Fsvg%3E",
+        bio: "Concert pianist and music academy instructor.",
+        spouses: ["p3"],
+        children: ["p6", "p7"]
+      },
+      {
+        id: "p6",
+        firstName: "Oliver",
+        lastName: "Sterling",
+        middleName: "Richard",
+        gender: "male",
+        birthDate: "1983",
+        deathDate: "",
+        birthPlace: "Oxford, UK",
+        avatarUrl: "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22250%22%20height%3D%22250%22%20viewBox%3D%220%200%20250%20250%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%230284c7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230f172a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22250%22%20height%3D%22250%22%20rx%3D%22125%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22125%22%20cy%3D%2292%22%20r%3D%2248%22%20fill%3D%22%23e0f2fe%22%20opacity%3D%22.92%22%2F%3E%3Cpath%20d%3D%22M47%20220c9-54%2040-78%2078-78s69%2024%2078%2078%22%20fill%3D%22%23e0f2fe%22%20opacity%3D%22.92%22%2F%3E%3Ctext%20x%3D%22125%22%20y%3D%22238%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%3EOS%3C%2Ftext%3E%3C%2Fsvg%3E",
+        bio: "Software engineer and open-source contributor.",
+        parents: ["p3", "p5"],
+        spouses: ["p8"],
+        children: ["p9"]
+      },
+      {
+        id: "p7",
+        firstName: "Sophie",
+        lastName: "Sterling",
+        middleName: "Clara",
+        gender: "female",
+        birthDate: "1988",
+        deathDate: "",
+        birthPlace: "Oxford, UK",
+        avatarUrl: "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22250%22%20height%3D%22250%22%20viewBox%3D%220%200%20250%20250%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%237c3aed%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230f172a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22250%22%20height%3D%22250%22%20rx%3D%22125%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22125%22%20cy%3D%2292%22%20r%3D%2248%22%20fill%3D%22%23f5f3ff%22%20opacity%3D%22.92%22%2F%3E%3Cpath%20d%3D%22M47%20220c9-54%2040-78%2078-78s69%2024%2078%2078%22%20fill%3D%22%23f5f3ff%22%20opacity%3D%22.92%22%2F%3E%3Ctext%20x%3D%22125%22%20y%3D%22238%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%3ESS%3C%2Ftext%3E%3C%2Fsvg%3E",
+        bio: "Environmental scientist conducting polar research.",
+        parents: ["p3", "p5"],
+        spouses: [],
+        children: []
+      },
+      {
+        id: "p8",
+        firstName: "Hannah",
+        lastName: "Miller",
+        middleName: "Grace",
+        gender: "female",
+        birthDate: "1985",
+        deathDate: "",
+        birthPlace: "Bristol, UK",
+        avatarUrl: "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22250%22%20height%3D%22250%22%20viewBox%3D%220%200%20250%20250%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%237c3aed%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230f172a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22250%22%20height%3D%22250%22%20rx%3D%22125%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22125%22%20cy%3D%2292%22%20r%3D%2248%22%20fill%3D%22%23f5f3ff%22%20opacity%3D%22.92%22%2F%3E%3Cpath%20d%3D%22M47%20220c9-54%2040-78%2078-78s69%2024%2078%2078%22%20fill%3D%22%23f5f3ff%22%20opacity%3D%22.92%22%2F%3E%3Ctext%20x%3D%22125%22%20y%3D%22238%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%3EHM%3C%2Ftext%3E%3C%2Fsvg%3E",
+        bio: "Graphic designer and illustrator.",
+        spouses: ["p6"],
+        children: ["p9"]
+      },
+      {
+        id: "p9",
+        firstName: "Leo",
+        lastName: "Sterling",
+        middleName: "Oliver",
+        gender: "male",
+        birthDate: "2018",
+        deathDate: "",
+        birthPlace: "London, UK",
+        avatarUrl: "",
+        bio: "Enthusiastic Lego builder and animal lover.",
+        parents: ["p6", "p8"],
+        spouses: [],
+        children: []
+      }
+    ];
+
+    class FamilyTreeApp {
+      constructor() {
+        // App State
+        this.people = [];
+        this.selectedPersonId = null;
+        this.hoveredPersonId = null;
+        this.rootPersonId = "p1";
+        this.layoutSpacingMode = "normal"; // normal or compact
+        this.hideSpouses = false; // Toggle for direct bloodline view
+
+        // Transform & Pan/Zoom
+        this.scale = 1;
+        this.minScale = 0.2;
+        this.maxScale = 3.0;
+        this.panX = 0;
+        this.panY = 0;
+        this.isDragging = false;
+        this.dragStartX = 0;
+        this.dragStartY = 0;
+
+        // Node Visual Dimensions
+        this.nodeWidth = 180;
+        this.nodeHeight = 72;
+        this.nodeRadius = 16;
+        this.levelHeight = 160;
+        this.nodePositions = new Map(); // id -> {x, y, level, gen}
+
+        // Cache Image Objects
+        this.imageCache = new Map();
+
+        // Clickable union (marriage) hotspots, rebuilt each draw pass
+        this.unionHitAreas = [];
+        this.hoveredUnionKey = null;
+
+        // UI Canvas element
+        this.canvas = document.getElementById('treeCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.renderRequested = false;
+
+        // Initialize the application safely.
+        this.setupCanvas();
+        this.loadData();
+        this.calculateLayout();
+        this.bindEvents();
+        this.requestRender();
+      }
+
+      setupCanvas() {
+        if (!this.canvas || !this.ctx) return;
+
+        const rect = this.canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+
+        // Prevent zero-sized canvas during early page initialization.
+        const width = Math.max(1, Math.round(rect.width));
+        const height = Math.max(1, Math.round(rect.height));
+
+        this.canvas.width = Math.round(width * dpr);
+        this.canvas.height = Math.round(height * dpr);
+
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      parseYear(value) {
+        if (value === null || value === undefined) return null;
+
+        const text = String(value).trim();
+        if (!text) return null;
+
+        // Accept a plain four-digit year.
+        const yearMatch = text.match(/^(\d{4})$/);
+        if (yearMatch) {
+          const year = Number(yearMatch[1]);
+          return year >= 1 && year <= 3000 ? year : null;
+        }
+
+        // Accept dates such as 12/04/1954, 1954-04-12, etc.
+        const parsed = new Date(text);
+        if (!Number.isNaN(parsed.getTime())) {
+          const year = parsed.getFullYear();
+          return year >= 1 && year <= 3000 ? year : null;
+        }
+
+        // Last fallback: extract a plausible four-digit year from text.
+        const embeddedYear = text.match(/\b(1\d{3}|2\d{3})\b/);
+        return embeddedYear ? Number(embeddedYear[1]) : null;
+      }
+
+      loadData() {
+        const storageKey = 'kintree_family_tree_v1';
+
+        try {
+          const saved = localStorage.getItem(storageKey);
+
+          if (saved) {
+            const parsed = JSON.parse(saved);
+
+            if (Array.isArray(parsed)) {
+              this.people = parsed.map(p => ({
+                ...p,
+                parents: Array.isArray(p.parents) ? p.parents : [],
+                spouses: Array.isArray(p.spouses) ? p.spouses : [],
+                children: Array.isArray(p.children) ? p.children : []
+              }));
+
+              if (this.people.length > 0) return;
+            }
+          }
+        } catch (err) {
+          console.warn('Could not load saved family tree data:', err);
+        }
+
+        // First launch / invalid storage: use a clean copy of the sample data.
+        this.people = JSON.parse(JSON.stringify(SAMPLE_TREE));
+      }
+
+      saveData() {
+        const storageKey = 'kintree_family_tree_v1';
+
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(this.people));
+        } catch (err) {
+          console.warn('Could not save family tree data:', err);
+          this.showToast('Warning: changes could not be saved locally');
+        }
+      }
+
+      getPerson(id) {
+        return this.people.find(p => p.id === id);
+      }
+
+      // Helper to identify married-in spouses vs main lineage members
+      getLineageMap() {
+        const bloodline = new Set();
+        const marriedInSpouses = new Set();
+
+        // 1. Identify roots (people without parents in the tree)
+        const roots = this.people.filter(p => !p.parents || p.parents.length === 0);
+
+        // Queue to propagate bloodline status downwards to all descendants
+        const queue = [];
+        roots.forEach(r => {
+          bloodline.add(r.id);
+          queue.push(r.id);
+        });
+
+        // 2. Traversal: Children of bloodline members belong to the bloodline
+        while (queue.length > 0) {
+          const currentId = queue.shift();
+          const person = this.getPerson(currentId);
+          if (person && person.children) {
+            person.children.forEach(childId => {
+              if (!bloodline.has(childId)) {
+                bloodline.add(childId);
+                queue.push(childId);
+              }
+            });
+          }
+        }
+
+        // 3. Spouses of bloodline members who do NOT have parents in the tree
+        this.people.forEach(p => {
+          if (!bloodline.has(p.id)) {
+            const isSpouseToBloodline = p.spouses && p.spouses.some(sid => bloodline.has(sid));
+            const hasParentsInTree = p.parents && p.parents.some(pid => this.getPerson(pid));
+            
+            if (isSpouseToBloodline && !hasParentsInTree) {
+              marriedInSpouses.add(p.id);
+            } else {
+              bloodline.add(p.id);
+            }
+          }
+        });
+
+        return { bloodline, marriedInSpouses };
+      }
+
+      getVisiblePeople() {
+        if (!this.hideSpouses) return this.people;
+        const { marriedInSpouses } = this.getLineageMap();
+        return this.people.filter(p => !marriedInSpouses.has(p.id));
+      }
+
+      calculateLayout() {
+        this.nodePositions.clear();
+        const activePeople = this.getVisiblePeople();
+        if (activePeople.length === 0) return;
+
+        const activeIds = new Set(activePeople.map(p => p.id));
+        const getP = (id) => activePeople.find(p => p.id === id);
+
+        // 1. Determine generation level for each relative
+        const levels = new Map();
+        activePeople.forEach(p => levels.set(p.id, 0));
+
+        let changed = true;
+        let maxPasses = activePeople.length + 10;
+        while (changed && maxPasses > 0) {
+          changed = false;
+          maxPasses--;
+
+          activePeople.forEach(p => {
+            const currentLvl = levels.get(p.id) || 0;
+
+            // Active Spouses stay on the same level
+            if (p.spouses && p.spouses.length > 0) {
+              p.spouses.forEach(sid => {
+                if (activeIds.has(sid)) {
+                  const spouseLvl = levels.get(sid) || 0;
+                  if (spouseLvl !== currentLvl) {
+                    const maxLvl = Math.max(currentLvl, spouseLvl);
+                    if (levels.get(p.id) !== maxLvl) {
+                      levels.set(p.id, maxLvl);
+                      changed = true;
+                    }
+                    if (levels.get(sid) !== maxLvl) {
+                      levels.set(sid, maxLvl);
+                      changed = true;
+                    }
+                  }
+                }
+              });
+            }
+
+            // Children MUST be at least level + 1 of ALL their visible parents
+            if (p.children && p.children.length > 0) {
+              const parentLvl = levels.get(p.id) || 0;
+              const requiredChildLvl = parentLvl + 1;
+              p.children.forEach(cid => {
+                if (activeIds.has(cid)) {
+                  const childLvl = levels.get(cid) || 0;
+                  if (childLvl < requiredChildLvl) {
+                    levels.set(cid, requiredChildLvl);
+                    changed = true;
+                  }
+                }
+              });
+            }
+          });
+        }
+
+        // Find roots (people without visible parents registered in active list)
+        const roots = activePeople.filter(p => !p.parents || !p.parents.some(pid => activeIds.has(pid)));
+
+        const isCompact = this.layoutSpacingMode === 'compact';
+        const nodeW = this.nodeWidth;
+        const spouseGap = isCompact ? 30 : 45;
+        const siblingGap = isCompact ? 210 : 250;
+        const vertGap = isCompact ? 150 : 180;
+
+        // 2. Position couples side-by-side and center children below them
+        const positioned = new Set();
+        const coords = new Map();
+
+        const positionBranch = (personId, preferredCenterX) => {
+          const person = getP(personId);
+          if (!person || positioned.has(personId)) return;
+
+          // Find active spouse
+          const spouseId = (person.spouses && person.spouses.length > 0) 
+            ? person.spouses.find(sid => activeIds.has(sid)) 
+            : null;
+          const spouse = spouseId ? getP(spouseId) : null;
+
+          let coupleCenterX = preferredCenterX;
+
+          if (spouse && !positioned.has(spouseId)) {
+            const leftX = preferredCenterX - (nodeW + spouseGap) / 2;
+            const rightX = preferredCenterX + (nodeW + spouseGap) / 2;
+            coords.set(personId, leftX);
+            coords.set(spouseId, rightX);
+            positioned.add(personId);
+            positioned.add(spouseId);
+            coupleCenterX = preferredCenterX;
+          } else {
+            coords.set(personId, preferredCenterX);
+            positioned.add(personId);
+          }
+
+          // Gather unique children from person and active spouse
+          let children = person.children ? person.children.filter(cid => activeIds.has(cid)) : [];
+          if (spouse && spouse.children) {
+            spouse.children.forEach(cid => {
+              if (activeIds.has(cid) && !children.includes(cid)) children.push(cid);
+            });
+          }
+
+          // Order siblings chronologically
+          children.sort((a, b) => {
+            const pa = getP(a), pb = getP(b);
+            const ya = this.parseYear(pa?.birthDate) || 0;
+            const yb = this.parseYear(pb?.birthDate) || 0;
+            return ya - yb;
+          });
+
+          if (children.length > 0) {
+            const numChildren = children.length;
+            const totalSiblingWidth = (numChildren - 1) * siblingGap;
+            const startChildX = coupleCenterX - totalSiblingWidth / 2;
+
+            children.forEach((childId, idx) => {
+              const childX = startChildX + idx * siblingGap;
+              positionBranch(childId, childX);
+            });
+          }
+        };
+
+        let currentRootX = 0;
+        roots.forEach(root => {
+          if (!positioned.has(root.id)) {
+            positionBranch(root.id, currentRootX);
+            currentRootX += 500;
+          }
+        });
+
+        activePeople.forEach(p => {
+          if (!positioned.has(p.id)) {
+            positionBranch(p.id, currentRootX);
+            currentRootX += siblingGap;
+          }
+        });
+
+        // Horizontal overlap resolution
+        const levelGroups = new Map();
+        levels.forEach((lvl, id) => {
+          if (!levelGroups.has(lvl)) levelGroups.set(lvl, []);
+          levelGroups.get(lvl).push(id);
+        });
+
+        const minDistance = isCompact ? 200 : 230;
+
+        levelGroups.forEach((members) => {
+          members.sort((a, b) => (coords.get(a) || 0) - (coords.get(b) || 0));
+
+          for (let i = 1; i < members.length; i++) {
+            const prevId = members[i - 1];
+            const currId = members[i];
+            const prevX = coords.get(prevId) || 0;
+            const currX = coords.get(currId) || 0;
+
+            if (currX - prevX < minDistance) {
+              const shift = minDistance - (currX - prevX);
+              for (let j = i; j < members.length; j++) {
+                coords.set(members[j], (coords.get(members[j]) || 0) + shift);
+              }
+            }
+          }
+        });
+
+        activePeople.forEach(p => {
+          const lvl = levels.get(p.id) || 0;
+          const x = coords.get(p.id) || 0;
+          const y = lvl * vertGap;
+          this.nodePositions.set(p.id, { x, y, level: lvl });
+        });
+
+        this.updateStats();
+      }
+
+      updateStats() {
+        const countEl = document.getElementById('statCount');
+        const genEl = document.getElementById('statGen');
+
+        const activePeople = this.getVisiblePeople();
+        const memberCount = activePeople.length;
+
+        // Generation 0 is the starting/root generation, so the number
+        // of generations is the highest assigned level + 1.
+        let generationCount = 0;
+
+        if (activePeople.length > 0) {
+          let maxLevel = 0;
+
+          activePeople.forEach(person => {
+            const pos = this.nodePositions.get(person.id);
+            if (pos && Number.isFinite(pos.level)) {
+              maxLevel = Math.max(maxLevel, pos.level);
+            }
+          });
+
+          generationCount = maxLevel + 1;
+        }
+
+        if (countEl) {
+          countEl.textContent = String(memberCount);
+        }
+
+        if (genEl) {
+          genEl.textContent = String(generationCount);
+        }
+      }
+
+      requestRender() {
+        if (!this.renderRequested) {
+          this.renderRequested = true;
+          requestAnimationFrame(() => {
+            this.renderRequested = false;
+            this.render();
+          });
+        }
+      }
+
+      render() {
+        if (!this.canvas || !this.ctx) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const width = this.canvas.width / dpr;
+        const height = this.canvas.height / dpr;
+
+        this.ctx.clearRect(0, 0, width, height);
+
+        this.ctx.save();
+        this.ctx.translate(width / 2 + this.panX, height / 2 + this.panY);
+        this.ctx.scale(this.scale, this.scale);
+
+        // 1. Draw Connecting Lines
+        this.drawConnections();
+
+        // 2. Draw Person Cards for visible members only
+        const activePeople = this.getVisiblePeople();
+        activePeople.forEach(person => {
+          const pos = this.nodePositions.get(person.id);
+          if (pos) {
+            this.drawPersonNode(person, pos.x, pos.y);
+          }
+        });
+
+        this.ctx.restore();
+      }
+
+      drawPersonNode(person, x, y) {
+        const ctx = this.ctx;
+        const w = this.nodeWidth;
+        const h = this.nodeHeight;
+        const r = 14;
+        const isSelected = this.selectedPersonId === person.id;
+        const isHovered = this.hoveredPersonId === person.id;
+
+        ctx.save();
+        ctx.translate(x - w / 2, y - h / 2);
+
+        // Card Shadow & Glow
+        if (isSelected || isHovered) {
+          ctx.shadowColor = isSelected ? '#0ea5e9' : '#64748b';
+          ctx.shadowBlur = isSelected ? 16 : 10;
+        } else {
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
+          ctx.shadowBlur = 8;
+          ctx.shadowOffsetY = 4;
+        }
+
+        // Card Background
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(0, 0, w, h, r);
+        } else {
+          ctx.rect(0, 0, w, h);
+        }
+        ctx.fillStyle = isSelected ? '#1e293b' : (isHovered ? '#1e293b' : '#0f172a');
+        ctx.fill();
+
+        // Card Border
+        ctx.strokeStyle = isSelected ? '#0ea5e9' : (isHovered ? '#38bdf8' : '#334155');
+        ctx.lineWidth = isSelected ? 2.5 : 1.5;
+        ctx.stroke();
+
+        ctx.shadowBlur = 0; // Reset shadow for internal content
+
+        // Gender Left Indicator Strip
+        ctx.beginPath();
+        const genderColor = person.gender === 'female' ? '#ec4899' : (person.gender === 'male' ? '#0ea5e9' : '#a855f7');
+        if (ctx.roundRect) {
+          ctx.roundRect(0, 0, 6, h, [r, 0, 0, r]);
+        } else {
+          ctx.rect(0, 0, 6, h);
+        }
+        ctx.fillStyle = genderColor;
+        ctx.fill();
+
+        // Avatar Circle / Icon
+        const avatarX = 26;
+        const avatarY = h / 2;
+        const avatarR = 18;
+
+        ctx.beginPath();
+        ctx.arc(avatarX, avatarY, avatarR, 0, Math.PI * 2);
+        ctx.fillStyle = '#334155';
+        ctx.fill();
+        ctx.strokeStyle = genderColor;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Draw avatar image if loaded, else initials
+        let img = null;
+        if (person.avatarUrl) {
+          if (!this.imageCache.has(person.avatarUrl)) {
+            img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.src = person.avatarUrl;
+            img.onload = () => this.requestRender();
+            this.imageCache.set(person.avatarUrl, img);
+          } else {
+            img = this.imageCache.get(person.avatarUrl);
+          }
+        }
+
+        if (img && img.complete && img.naturalWidth !== 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(avatarX, avatarY, avatarR, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(img, avatarX - avatarR, avatarY - avatarR, avatarR * 2, avatarR * 2);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const initials = `${person.firstName ? person.firstName[0] : ''}${person.lastName ? person.lastName[0] : ''}`;
+          ctx.fillText(initials, avatarX, avatarY);
+        }
+
+        // Person Name Text
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '600 13px "Plus Jakarta Sans", sans-serif';
+
+        const fullName = `${person.firstName} ${person.lastName}`;
+        let displayName = fullName;
+        if (ctx.measureText(displayName).width > 120) {
+          while (displayName.length > 3 && ctx.measureText(displayName + '...').width > 120) {
+            displayName = displayName.slice(0, -1);
+          }
+          displayName += '...';
+        }
+        ctx.fillText(displayName, 54, avatarY - 8);
+
+        // Dates / Lifespan Text
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '400 11px "Plus Jakarta Sans", sans-serif';
+        const datesText = `${person.birthDate || '?'} - ${person.deathDate || 'Present'}`;
+        ctx.fillText(datesText, 54, avatarY + 10);
+
+        ctx.restore();
+      }
+
+      drawConnections() {
+        const ctx = this.ctx;
+        this.unionHitAreas = [];
+        const activePeople = this.getVisiblePeople();
+        const activeIds = new Set(activePeople.map(p => p.id));
+
+        // 1. Draw Marriage / Spouse Connectors (only if both spouses are visible)
+        activePeople.forEach(person => {
+          const parentPos = this.nodePositions.get(person.id);
+          if (!parentPos) return;
+
+          if (person.spouses) {
+            person.spouses.forEach(spouseId => {
+              if (activeIds.has(spouseId)) {
+                const spousePos = this.nodePositions.get(spouseId);
+                if (spousePos && person.id < spouseId) {
+                  ctx.beginPath();
+                  ctx.moveTo(parentPos.x + this.nodeWidth / 2, parentPos.y);
+                  ctx.lineTo(spousePos.x - this.nodeWidth / 2, spousePos.y);
+                  ctx.strokeStyle = '#ec4899';
+                  ctx.lineWidth = 3;
+                  ctx.setLineDash([4, 4]);
+                  ctx.stroke();
+                  ctx.setLineDash([]);
+
+                  const midX = (parentPos.x + spousePos.x) / 2;
+                  const unionKey = [person.id, spouseId].sort().join('-');
+                  const isUnionHovered = this.hoveredUnionKey === unionKey;
+                  const heartRadius = isUnionHovered ? 13 : 10;
+
+                  this.unionHitAreas.push({
+                    x: midX,
+                    y: parentPos.y,
+                    r: 16,
+                    parentIds: [person.id, spouseId]
+                  });
+
+                  ctx.save();
+                  if (isUnionHovered) {
+                    ctx.shadowColor = '#ec4899';
+                    ctx.shadowBlur = 14;
+                  }
+                  ctx.beginPath();
+                  ctx.arc(midX, parentPos.y, heartRadius, 0, Math.PI * 2);
+                  ctx.fillStyle = isUnionHovered ? '#1e1024' : '#0f172a';
+                  ctx.fill();
+                  ctx.strokeStyle = '#ec4899';
+                  ctx.lineWidth = 2;
+                  ctx.stroke();
+                  ctx.restore();
+
+                  ctx.fillStyle = '#ec4899';
+                  ctx.font = `${isUnionHovered ? 12 : 10}px "Font Awesome 6 Free"`;
+                  ctx.textAlign = 'center';
+                  ctx.textBaseline = 'middle';
+                  ctx.fillText('\uf004', midX, parentPos.y);
+                }
+              }
+            });
+          }
+        });
+
+        // 2. Draw Parent to Children Connectors
+        activePeople.forEach(person => {
+          const parentPos = this.nodePositions.get(person.id);
+          if (!parentPos) return;
+
+          if (person.children && person.children.length > 0) {
+            person.children.forEach(childId => {
+              if (!activeIds.has(childId)) return;
+              const child = this.getPerson(childId);
+              const childPos = this.nodePositions.get(childId);
+              if (!child || !childPos) return;
+
+              let startX = parentPos.x;
+              let startY = parentPos.y + this.nodeHeight / 2;
+
+              // Check if child is shared with a visible spouse
+              if (person.spouses && person.spouses.length > 0 && child.parents && child.parents.length > 1) {
+                const otherParentId = child.parents.find(pid => pid !== person.id && person.spouses.includes(pid) && activeIds.has(pid));
+                if (otherParentId) {
+                  if (person.id > otherParentId) return; // Draw union stem once
+                  const spousePos = this.nodePositions.get(otherParentId);
+                  if (spousePos) {
+                    startX = (parentPos.x + spousePos.x) / 2;
+                    startY = parentPos.y;
+                  }
+                }
+              }
+
+              const targetX = childPos.x;
+              const targetY = childPos.y - this.nodeHeight / 2;
+
+              ctx.beginPath();
+              ctx.moveTo(startX, startY);
+              const midY = startY + (targetY - startY) / 2;
+              ctx.bezierCurveTo(startX, midY, targetX, midY, targetX, targetY);
+
+              const isHighlighted = (this.selectedPersonId === person.id || this.selectedPersonId === childId);
+              ctx.strokeStyle = isHighlighted ? '#0ea5e9' : '#334155';
+              ctx.lineWidth = isHighlighted ? 3 : 2;
+              ctx.stroke();
+            });
+          }
+        });
+      }
+
+      bindEvents() {
+        window.addEventListener('resize', () => {
+          this.setupCanvas();
+          this.requestRender();
+        });
+
+        // Mouse Pan & Click Events
+        this.canvas.addEventListener('mousedown', (e) => {
+          const rect = this.canvas.getBoundingClientRect();
+          const clickX = e.clientX - rect.left;
+          const clickY = e.clientY - rect.top;
+
+          const hitId = this.hitTest(clickX, clickY);
+          const unionHit = hitId ? null : this.hitTestUnion(clickX, clickY);
+
+          if (hitId) {
+            this.selectPerson(hitId);
+          } else if (unionHit) {
+            this.openAddChildToUnionModal(unionHit.parentIds);
+          } else {
+            this.isDragging = true;
+            this.dragStartX = e.clientX - this.panX;
+            this.dragStartY = e.clientY - this.panY;
+            this.canvas.style.cursor = 'grabbing';
+          }
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (this.isDragging) {
+            this.panX = e.clientX - this.dragStartX;
+            this.panY = e.clientY - this.dragStartY;
+            this.requestRender();
+          } else {
+            const rect = this.canvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const clickY = e.clientY - rect.top;
+
+            const hitId = this.hitTest(clickX, clickY);
+            let unionHoverKey = null;
+
+            if (!hitId) {
+              const unionHit = this.hitTestUnion(clickX, clickY);
+              if (unionHit) unionHoverKey = unionHit.parentIds.slice().sort().join('-');
+            }
+
+            const changed = hitId !== this.hoveredPersonId || unionHoverKey !== this.hoveredUnionKey;
+            if (changed) {
+              this.hoveredPersonId = hitId;
+              this.hoveredUnionKey = unionHoverKey;
+              this.canvas.style.cursor = (hitId || unionHoverKey) ? 'pointer' : 'grab';
+              this.requestRender();
+            }
+          }
+        });
+
+        window.addEventListener('mouseup', () => {
+          this.isDragging = false;
+          this.canvas.style.cursor = 'grab';
+        });
+
+        // Mouse Wheel Zooming
+        this.canvas.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
+          this.zoomAtPosition(zoomFactor, e.clientX, e.clientY);
+        }, { passive: false });
+
+        // Floating Control Buttons
+        document.getElementById('hideSpousesBtn').onclick = () => {
+          this.hideSpouses = !this.hideSpouses;
+          const btn = document.getElementById('hideSpousesBtn');
+          if (this.hideSpouses) {
+            btn.classList.add('bg-rose-500/20', 'text-rose-400', 'border', 'border-rose-500/40');
+            btn.classList.remove('text-slate-300');
+            this.showToast('Showing Direct Bloodline Only (Spouses Hidden)');
+          } else {
+            btn.classList.remove('bg-rose-500/20', 'text-rose-400', 'border', 'border-rose-500/40');
+            btn.classList.add('text-slate-300');
+            this.showToast('Showing Full Family Tree (With Spouses)');
+          }
+          this.calculateLayout();
+          this.requestRender();
+        };
+
+        document.getElementById('zoomInBtn').onclick = () => this.zoomAtCenter(1.2);
+        document.getElementById('zoomOutBtn').onclick = () => this.zoomAtCenter(0.8);
+        document.getElementById('recenterBtn').onclick = () => this.recenterView();
+        document.getElementById('layoutToggleBtn').onclick = () => {
+          this.layoutSpacingMode = this.layoutSpacingMode === 'normal' ? 'compact' : 'normal';
+          this.calculateLayout();
+          this.requestRender();
+          this.showToast(`Switched to ${this.layoutSpacingMode} layout`);
+        };
+
+        // Header Menu Actions
+        document.getElementById('addPersonTopBtn').onclick = () => this.openAddPersonModal();
+        document.getElementById('menuDropdownBtn').onclick = (e) => {
+          e.stopPropagation();
+          document.getElementById('menuDropdown').classList.toggle('hidden');
+        };
+        window.onclick = () => document.getElementById('menuDropdown').classList.add('hidden');
+
+        document.getElementById('exportJsonBtn').onclick = () => this.exportJSON();
+        document.getElementById('importJsonTrigger').onclick = () => document.getElementById('importJsonInput').click();
+        document.getElementById('importJsonInput').onchange = (e) => this.importJSON(e);
+        document.getElementById('exportPngBtn').onclick = () => this.exportPNG();
+        document.getElementById('loadSampleBtn').onclick = () => {
+          this.people = [...SAMPLE_TREE];
+          this.saveData();
+          this.calculateLayout();
+          this.recenterView();
+          this.requestRender();
+          this.showToast('Reset to sample family tree!');
+        };
+        document.getElementById('clearAllBtn').onclick = () => {
+          this.showConfirm('Clear All Data?', 'Are you sure you want to delete all relatives and start fresh?', () => {
+            this.people = [];
+            this.saveData();
+            this.calculateLayout();
+            this.closeInspector();
+            this.requestRender();
+            this.showToast('All family data cleared');
+          });
+        };
+
+        // Search Input listeners
+        const searchInput = document.getElementById('searchInput');
+        searchInput.oninput = (e) => this.handleSearch(e.target.value);
+        document.getElementById('clearSearchBtn').onclick = () => {
+          searchInput.value = '';
+          this.handleSearch('');
+        };
+
+        // Modal Form submission
+        document.getElementById('personForm').onsubmit = (e) => this.handleFormSubmit(e);
+        document.getElementById('closeModalBtn').onclick = () => this.closePersonModal();
+        document.getElementById('cancelModalBtn').onclick = () => this.closePersonModal();
+
+        // Inspector Buttons
+        document.getElementById('closeInspectorBtn').onclick = () => this.closeInspector();
+        document.getElementById('editPersonBtn').onclick = () => {
+          if (this.selectedPersonId) this.openEditPersonModal(this.selectedPersonId);
+        };
+        document.getElementById('focusRootBtn').onclick = () => {
+          if (this.selectedPersonId) {
+            this.centerOnPerson(this.selectedPersonId);
+            this.showToast('Focused view on relative');
+          }
+        };
+        document.getElementById('deletePersonBtn').onclick = () => {
+          if (this.selectedPersonId) {
+            const p = this.getPerson(this.selectedPersonId);
+            this.showConfirm(`Delete ${p.firstName}?`, 'This will remove them and update relative connections.', () => {
+              this.deletePerson(this.selectedPersonId);
+            });
+          }
+        };
+      }
+
+      hitTest(screenX, screenY) {
+        const dpr = window.devicePixelRatio || 1;
+        const canvasRect = this.canvas.getBoundingClientRect();
+        
+        // Transform screen coords to canvas internal coords
+        const canvasX = screenX;
+        const canvasY = screenY;
+
+        // Transform canvas coords to graph world coords
+        const worldX = (canvasX - canvasRect.width / 2 - this.panX) / this.scale;
+        const worldY = (canvasY - canvasRect.height / 2 - this.panY) / this.scale;
+
+        const hw = this.nodeWidth / 2;
+        const hh = this.nodeHeight / 2;
+
+        for (let [id, pos] of this.nodePositions.entries()) {
+          if (
+            worldX >= pos.x - hw &&
+            worldX <= pos.x + hw &&
+            worldY >= pos.y - hh &&
+            worldY <= pos.y + hh
+          ) {
+            return id;
+          }
+        }
+        return null;
+      }
+
+      hitTestUnion(screenX, screenY) {
+        const canvasRect = this.canvas.getBoundingClientRect();
+        const worldX = (screenX - canvasRect.width / 2 - this.panX) / this.scale;
+        const worldY = (screenY - canvasRect.height / 2 - this.panY) / this.scale;
+
+        for (const area of this.unionHitAreas) {
+          const dx = worldX - area.x;
+          const dy = worldY - area.y;
+          if (Math.sqrt(dx * dx + dy * dy) <= area.r) {
+            return area;
+          }
+        }
+        return null;
+      }
+
+      zoomAtPosition(factor, mouseX, mouseY) {
+        const newScale = Math.min(Math.max(this.scale * factor, this.minScale), this.maxScale);
+        if (newScale === this.scale) return;
+
+        const rect = this.canvas.getBoundingClientRect();
+        const cx = mouseX - rect.left - rect.width / 2;
+        const cy = mouseY - rect.top - rect.height / 2;
+
+        this.panX = cx - (cx - this.panX) * (newScale / this.scale);
+        this.panY = cy - (cy - this.panY) * (newScale / this.scale);
+        this.scale = newScale;
+
+        document.getElementById('zoomLevelText').innerText = `${Math.round(this.scale * 100)}%`;
+        this.requestRender();
+      }
+
+      zoomAtCenter(factor) {
+        const rect = this.canvas.getBoundingClientRect();
+        this.zoomAtPosition(factor, rect.left + rect.width / 2, rect.top + rect.height / 2);
+      }
+
+      recenterView() {
+        const activePeople = this.getVisiblePeople();
+
+        if (activePeople.length === 0) {
+          this.scale = 1;
+          this.panX = 0;
+          this.panY = 0;
+          document.getElementById('zoomLevelText').innerText = `100%`;
+          this.requestRender();
+          return;
+        }
+
+        let minX = Infinity;
+        let maxX = -Infinity;
+        let minY = Infinity;
+        let maxY = -Infinity;
+
+        activePeople.forEach(person => {
+          const pos = this.nodePositions.get(person.id);
+          if (!pos) return;
+
+          minX = Math.min(minX, pos.x - this.nodeWidth / 2);
+          maxX = Math.max(maxX, pos.x + this.nodeWidth / 2);
+          minY = Math.min(minY, pos.y - this.nodeHeight / 2);
+          maxY = Math.max(maxY, pos.y + this.nodeHeight / 2);
+        });
+
+        const rect = this.canvas.getBoundingClientRect();
+        const availableWidth = Math.max(1, rect.width - 80);
+        const availableHeight = Math.max(1, rect.height - 80);
+        const treeWidth = Math.max(1, maxX - minX);
+        const treeHeight = Math.max(1, maxY - minY);
+
+        const fitScale = Math.min(
+          availableWidth / treeWidth,
+          availableHeight / treeHeight,
+          this.maxScale
+        );
+
+        this.scale = Math.max(this.minScale, Math.min(1, fitScale));
+        this.panX = -((minX + maxX) / 2) * this.scale;
+        this.panY = -((minY + maxY) / 2) * this.scale;
+
+        document.getElementById('zoomLevelText').innerText = `${Math.round(this.scale * 100)}%`;
+        this.requestRender();
+      }
+
+      centerOnPerson(id) {
+        const pos = this.nodePositions.get(id);
+        if (!pos) return;
+        this.scale = 1.2;
+        this.panX = -pos.x * this.scale;
+        this.panY = -pos.y * this.scale;
+        document.getElementById('zoomLevelText').innerText = `${Math.round(this.scale * 100)}%`;
+        this.selectPerson(id);
+        this.requestRender();
+      }
+
+      selectPerson(id) {
+        this.selectedPersonId = id;
+        this.renderInspector();
+        this.requestRender();
+
+        const panel = document.getElementById('inspectorPanel');
+        panel.classList.remove('translate-x-full');
+      }
+
+      closeInspector() {
+        this.selectedPersonId = null;
+        document.getElementById('inspectorPanel').classList.add('translate-x-full');
+        this.requestRender();
+      }
+
+      renderInspector() {
+        const content = document.getElementById('inspectorContent');
+        const person = this.getPerson(this.selectedPersonId);
+        if (!person) return;
+
+        const parents = (person.parents || []).map(id => this.getPerson(id)).filter(Boolean);
+        const spouses = (person.spouses || []).map(id => this.getPerson(id)).filter(Boolean);
+        const children = (person.children || []).map(id => this.getPerson(id)).filter(Boolean);
+
+        // Find siblings (relatives sharing at least one parent)
+        let siblings = [];
+        if (person.parents && person.parents.length > 0) {
+          const siblingIds = new Set();
+          person.parents.forEach(parentId => {
+            const parent = this.getPerson(parentId);
+            if (parent && parent.children) {
+              parent.children.forEach(cid => {
+                if (cid !== person.id) siblingIds.add(cid);
+              });
+            }
+          });
+          siblings = Array.from(siblingIds).map(id => this.getPerson(id)).filter(Boolean);
+        }
+
+        content.innerHTML = `
+          <!-- Avatar & Header Banner -->
+          <div class="text-center space-y-3 pb-4 border-b border-slate-800">
+            <div class="relative w-20 h-20 mx-auto">
+              ${person.avatarUrl ? 
+                `<img src="${person.avatarUrl}" class="w-20 h-20 rounded-full object-cover ring-4 ring-cyan-500/30 shadow-xl" onerror="this.src=''">` :
+                `<div class="w-20 h-20 rounded-full bg-gradient-to-tr from-slate-700 to-slate-800 flex items-center justify-center text-2xl font-bold text-white ring-4 ring-slate-700">
+                  ${person.firstName[0]}${person.lastName[0]}
+                </div>`
+              }
+              <span class="absolute bottom-0 right-0 w-6 h-6 rounded-full flex items-center justify-center text-xs text-white ${person.gender==='female'?'bg-pink-500':'bg-sky-500'} shadow-md">
+                <span class="offline-icon" aria-hidden="true" data-icon="${person.gender==='female'?'♀':(person.gender==='male'?'♂':'○')}"></span>
+              </span>
+            </div>
+            <div>
+              <h3 class="font-bold text-lg text-white">${person.firstName} ${person.middleName ? person.middleName + ' ' : ''}${person.lastName}</h3>
+              ${person.middleName ? `<p class="text-xs text-slate-400">Middle: ${person.middleName}</p>` : ''}
+              <p class="text-xs font-semibold text-cyan-400 mt-1">
+                ${person.birthDate || '?'} — ${person.deathDate || 'Present'}
+              </p>
+            </div>
+          </div>
+
+          <!-- Bio / Notes -->
+          ${person.bio ? `
+            <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800 text-xs text-slate-300 space-y-1">
+              <span class="text-slate-400 font-semibold block text-[10px] uppercase tracking-wider"><span class="text-cyan-400 mr-1 offline-icon" aria-hidden="true" data-icon="≡"></span> Biography / Notes</span>
+              <p class="leading-relaxed">${person.bio}</p>
+            </div>
+          ` : ''}
+
+          <!-- Direct Relationships Lists -->
+          <div class="space-y-4">
+            <!-- Parents -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider"><span class="text-cyan-400 mr-1 offline-icon" aria-hidden="true" data-icon="↑"></span> Parents</span>
+                <button onclick="app.openAddRelationModal('parent', '${person.id}')" class="text-xs text-cyan-400 hover:underline"><span class="offline-icon" aria-hidden="true" data-icon="+"></span> Add Parent</button>
+              </div>
+              ${parents.length > 0 ? `<div class="space-y-1.5">${parents.map(p => this.renderRelativeChip(p)).join('')}</div>` : `<p class="text-xs text-slate-500 italic">No parents recorded</p>`}
+            </div>
+
+            <!-- Spouse / Partners -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider"><span class="text-pink-400 mr-1 offline-icon" aria-hidden="true" data-icon="♥"></span> Spouse / Partner</span>
+                <button onclick="app.openAddRelationModal('spouse', '${person.id}')" class="text-xs text-cyan-400 hover:underline"><span class="offline-icon" aria-hidden="true" data-icon="+"></span> Add Spouse</button>
+              </div>
+              ${spouses.length > 0 ? `<div class="space-y-1.5">${spouses.map(p => this.renderRelativeChip(p)).join('')}</div>` : `<p class="text-xs text-slate-500 italic">No spouse recorded</p>`}
+            </div>
+
+            <!-- Siblings -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider"><span class="text-amber-400 mr-1 offline-icon" aria-hidden="true" data-icon="⌂"></span> Siblings</span>
+                <button onclick="app.openAddRelationModal('sibling', '${person.id}')" class="text-xs text-cyan-400 hover:underline"><span class="offline-icon" aria-hidden="true" data-icon="+"></span> Add Sibling</button>
+              </div>
+              ${siblings.length > 0 ? `<div class="space-y-1.5">${siblings.map(p => this.renderRelativeChip(p)).join('')}</div>` : `<p class="text-xs text-slate-500 italic">No siblings recorded</p>`}
+            </div>
+
+            <!-- Children -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider"><span class="text-purple-400 mr-1 offline-icon" aria-hidden="true" data-icon="↓"></span> Children</span>
+                <button onclick="app.openAddRelationModal('child', '${person.id}')" class="text-xs text-cyan-400 hover:underline"><span class="offline-icon" aria-hidden="true" data-icon="+"></span> Add Child</button>
+              </div>
+              ${children.length > 0 ? `<div class="space-y-1.5">${children.map(p => this.renderRelativeChip(p)).join('')}</div>` : `<p class="text-xs text-slate-500 italic">No children recorded</p>`}
+              <p class="text-[10px] text-slate-500 mt-2 leading-relaxed"><span class="mr-1 offline-icon" aria-hidden="true" data-icon="ⓘ"></span>This links the child to <span class="text-slate-400">${person.firstName}</span> only. To add a child shared with a spouse, click the <span class="text-pink-400 offline-icon" aria-hidden="true" data-icon="♥"></span> icon between them on the canvas.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      renderRelativeChip(relative) {
+        return `
+          <div onclick="app.centerOnPerson('${relative.id}')" class="group flex items-center justify-between bg-slate-800/80 hover:bg-slate-700/80 p-2 rounded-xl border border-slate-700/60 cursor-pointer transition">
+            <div class="flex items-center space-x-2">
+              <div class="w-7 h-7 rounded-full bg-slate-700 flex items-center justify-center text-xs text-white font-bold">
+                ${relative.firstName[0]}${relative.lastName[0]}
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-slate-200">${relative.firstName} ${relative.lastName}</p>
+                <p class="text-[10px] text-slate-400">${relative.birthDate || 'Year unknown'}</p>
+              </div>
+            </div>
+            <span class="w-6 h-6 rounded-full bg-slate-900/80 group-hover:bg-cyan-500/20 border border-slate-700/60 group-hover:border-cyan-500/40 flex items-center justify-center transition">
+              <span class="text-slate-500 group-hover:text-cyan-400 text-[10px] transition offline-icon" aria-hidden="true" data-icon="›"></span>
+            </span>
+          </div>
+        `;
+      }
+
+      handleSearch(query) {
+        const resultsEl = document.getElementById('searchResults');
+        const clearBtn = document.getElementById('clearSearchBtn');
+
+        if (!query.trim()) {
+          resultsEl.classList.add('hidden');
+          clearBtn.classList.add('hidden');
+          return;
+        }
+
+        clearBtn.classList.remove('hidden');
+        const matches = this.people.filter(p => {
+          const name = `${p.firstName} ${p.middleName || ''} ${p.lastName} ${p.birthDate || ''}`.toLowerCase();
+          return name.includes(query.toLowerCase());
+        });
+
+        if (matches.length === 0) {
+          resultsEl.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">No matching relatives found</div>`;
+        } else {
+          resultsEl.innerHTML = matches.map(p => `
+            <div onclick="app.centerOnPerson('${p.id}'); document.getElementById('searchResults').classList.add('hidden');" class="p-2.5 hover:bg-slate-700/80 cursor-pointer flex items-center space-x-3 transition">
+              <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold text-white">
+                ${p.firstName[0]}${p.lastName[0]}
+              </div>
+              <div>
+                <p class="text-xs font-bold text-slate-200">${p.firstName} ${p.lastName}</p>
+                <p class="text-[10px] text-slate-400">${p.birthDate ? 'Born ' + p.birthDate : 'Birth date unknown'}</p>
+              </div>
+            </div>
+          `).join('');
+        }
+        resultsEl.classList.remove('hidden');
+      }
+
+      openAddPersonModal() {
+        document.getElementById('modalTitle').innerHTML = `<span class="text-cyan-400 offline-icon" aria-hidden="true" data-icon="＋"></span> Add New Member`;
+        document.getElementById('personForm').reset();
+        document.getElementById('formPersonId').value = '';
+        document.getElementById('formRelationType').value = '';
+        document.getElementById('formRelatedToId').value = '';
+        document.getElementById('formUnionParents').value = '';
+        document.getElementById('personModal').classList.remove('hidden');
+      }
+
+      openAddRelationModal(relationType, relatedToId) {
+        this.openAddPersonModal();
+        const relLabel = relationType === 'child' ? 'CHILD (this parent only)' : relationType.toUpperCase();
+        document.getElementById('modalTitle').innerHTML = `<span class="text-cyan-400 offline-icon" aria-hidden="true" data-icon="＋"></span> Add ${relLabel} relative`;
+        document.getElementById('formRelationType').value = relationType;
+        document.getElementById('formRelatedToId').value = relatedToId;
+      }
+
+      openAddChildToUnionModal(parentIds) {
+        this.openAddPersonModal();
+        const names = parentIds
+          .map(id => this.getPerson(id))
+          .filter(Boolean)
+          .map(p => p.firstName)
+          .join(' & ');
+        document.getElementById('modalTitle').innerHTML = `<span class="text-cyan-400 offline-icon" aria-hidden="true" data-icon="＋"></span> Add Child of ${names || 'this union'}`;
+        document.getElementById('formRelationType').value = 'union';
+        document.getElementById('formUnionParents').value = JSON.stringify(parentIds);
+        document.getElementById('personModal').classList.remove('hidden');
+      }
+
+      openEditPersonModal(id) {
+        const p = this.getPerson(id);
+        if (!p) return;
+
+        document.getElementById('modalTitle').innerHTML = `<span class="text-cyan-400 offline-icon" aria-hidden="true" data-icon="✎"></span> Edit Profile`;
+        document.getElementById('formPersonId').value = p.id;
+        document.getElementById('formFirstName').value = p.firstName || '';
+        document.getElementById('formLastName').value = p.lastName || '';
+        document.getElementById('formGender').value = p.gender || 'male';
+        document.getElementById('formMiddleName').value = p.middleName || '';
+        document.getElementById('formBirthDate').value = p.birthDate || '';
+        document.getElementById('formDeathDate').value = p.deathDate || '';
+        document.getElementById('formAvatarUrl').value = p.avatarUrl || '';
+        document.getElementById('formBirthPlace').value = p.birthPlace || '';
+        document.getElementById('formBio').value = p.bio || '';
+
+        document.getElementById('personModal').classList.remove('hidden');
+      }
+
+      closePersonModal() {
+        document.getElementById('personModal').classList.add('hidden');
+      }
+
+      handleFormSubmit(e) {
+        e.preventDefault();
+
+        const editId = document.getElementById('formPersonId').value;
+        const relType = document.getElementById('formRelationType').value;
+        const relToId = document.getElementById('formRelatedToId').value;
+
+        const rawBirthDate = document.getElementById('formBirthDate').value.trim();
+        const birthYear = this.parseYear(rawBirthDate);
+
+        // Validation Rule 1: Birth year is a must
+        if (!rawBirthDate || birthYear === null) {
+          this.showToast('Validation Error: Valid Birth Year is required!');
+          return;
+        }
+
+        const personData = {
+          id: editId || 'p_' + Date.now(),
+          firstName: document.getElementById('formFirstName').value.trim(),
+          lastName: document.getElementById('formLastName').value.trim(),
+          gender: document.getElementById('formGender').value,
+          middleName: document.getElementById('formMiddleName').value.trim(),
+          birthDate: rawBirthDate,
+          deathDate: document.getElementById('formDeathDate').value.trim(),
+          avatarUrl: document.getElementById('formAvatarUrl').value.trim(),
+          birthPlace: document.getElementById('formBirthPlace').value.trim(),
+          bio: document.getElementById('formBio').value.trim(),
+          parents: [],
+          spouses: [],
+          children: []
+        };
+
+        // Determine potential parents and children to validate age gap (minimum 10 years difference)
+        let parentsToValidate = [];
+        let childrenToValidate = [];
+
+        if (editId) {
+          const existing = this.getPerson(editId);
+          if (existing) {
+            personData.parents = existing.parents || [];
+            personData.spouses = existing.spouses || [];
+            personData.children = existing.children || [];
+            parentsToValidate = [...personData.parents];
+            childrenToValidate = [...personData.children];
+          }
+        } else if (relType && relToId) {
+          const target = this.getPerson(relToId);
+          if (target) {
+            if (relType === 'parent') {
+              // target is child of new person (new person is parent)
+              childrenToValidate.push(target.id);
+            } else if (relType === 'child') {
+              // target is parent of new person (new person is child)
+              parentsToValidate.push(target.id);
+            } else if (relType === 'sibling') {
+              // target's parents will be new person's parents
+              if (target.parents) parentsToValidate.push(...target.parents);
+            }
+          }
+        } else if (relType === 'union') {
+          try {
+            const unionParentIds = JSON.parse(document.getElementById('formUnionParents').value || '[]');
+            parentsToValidate.push(...unionParentIds);
+          } catch (err) {}
+        }
+
+        // Validation Rule 2: Child & Parent age difference cannot be less than 10 years
+        for (const parentId of parentsToValidate) {
+          const parentObj = this.getPerson(parentId);
+          if (parentObj && parentObj.birthDate) {
+            const parentYear = this.parseYear(parentObj.birthDate);
+            if (parentYear !== null) {
+              const ageDiff = birthYear - parentYear;
+              if (ageDiff < 10) {
+                this.showToast(`Error: Parent (${parentObj.firstName}) must be at least 10 yrs older (Gap: ${ageDiff} yrs)`);
+                return;
+              }
+            }
+          }
+        }
+
+        for (const childId of childrenToValidate) {
+          const childObj = this.getPerson(childId);
+          if (childObj && childObj.birthDate) {
+            const childYear = this.parseYear(childObj.birthDate);
+            if (childYear !== null) {
+              const ageDiff = childYear - birthYear;
+              if (ageDiff < 10) {
+                this.showToast(`Error: Must be at least 10 yrs older than child (${childObj.firstName}) (Gap: ${ageDiff} yrs)`);
+                return;
+              }
+            }
+          }
+        }
+
+        // Save / Update logic
+        if (editId) {
+          const existing = this.getPerson(editId);
+          if (existing) {
+            Object.assign(existing, personData);
+          }
+        } else {
+          this.people.push(personData);
+
+          if (relType && relToId) {
+            const target = this.getPerson(relToId);
+            if (target) {
+              if (relType === 'parent') {
+                target.parents = target.parents || [];
+                if (!target.parents.includes(personData.id)) {
+                  target.parents.push(personData.id);
+                }
+                if (!personData.children.includes(target.id)) {
+                  personData.children.push(target.id);
+                }
+              } else if (relType === 'spouse') {
+                target.spouses = target.spouses || [];
+                if (!target.spouses.includes(personData.id)) {
+                  target.spouses.push(personData.id);
+                }
+                if (!personData.spouses.includes(target.id)) {
+                  personData.spouses.push(target.id);
+                }
+              } else if (relType === 'sibling') {
+                if (target.parents && target.parents.length > 0) {
+                  personData.parents = [...target.parents];
+                  target.parents.forEach(pid => {
+                    const parentNode = this.getPerson(pid);
+                    if (parentNode) {
+                      parentNode.children = parentNode.children || [];
+                      if (!parentNode.children.includes(personData.id)) {
+                        parentNode.children.push(personData.id);
+                      }
+                    }
+                  });
+                }
+              } else if (relType === 'child') {
+                target.children = target.children || [];
+                if (!target.children.includes(personData.id)) {
+                  target.children.push(personData.id);
+                }
+                if (!personData.parents.includes(target.id)) {
+                  personData.parents.push(target.id);
+                }
+              }
+            }
+          } else if (relType === 'union') {
+            let unionParentIds = [];
+            try {
+              unionParentIds = JSON.parse(document.getElementById('formUnionParents').value || '[]');
+            } catch (err) {
+              unionParentIds = [];
+            }
+
+            unionParentIds.forEach(parentId => {
+              const parent = this.getPerson(parentId);
+              if (parent) {
+                parent.children = parent.children || [];
+                if (!parent.children.includes(personData.id)) {
+                  parent.children.push(personData.id);
+                }
+                if (!personData.parents.includes(parentId)) {
+                  personData.parents.push(parentId);
+                }
+              }
+            });
+          }
+        }
+
+        this.saveData();
+        this.calculateLayout();
+        this.closePersonModal();
+
+        if (this.selectedPersonId) {
+          this.renderInspector();
+        }
+
+        this.requestRender();
+        this.showToast(editId ? 'Profile updated!' : 'Relative added successfully!');
+      }
+
+      deletePerson(id) {
+        this.people = this.people.filter(p => p.id !== id);
+        // Clean up references in other nodes
+        this.people.forEach(p => {
+          if (p.parents) p.parents = p.parents.filter(pid => pid !== id);
+          if (p.spouses) p.spouses = p.spouses.filter(sid => sid !== id);
+          if (p.children) p.children = p.children.filter(cid => cid !== id);
+        });
+
+        this.saveData();
+        this.calculateLayout();
+        this.closeInspector();
+        this.requestRender();
+        this.showToast('Relative removed');
+      }
+
+      exportJSON() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.people, null, 2));
+        const anchor = document.createElement('a');
+        anchor.setAttribute("href", dataStr);
+        anchor.setAttribute("download", `kintree_family_export_${new Date().toISOString().slice(0,10)}.json`);
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        this.showToast('Exported family tree to JSON!');
+      }
+
+      importJSON(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = JSON.parse(e.target.result);
+            if (Array.isArray(data)) {
+              this.people = data;
+              this.saveData();
+              this.calculateLayout();
+              this.recenterView();
+              this.requestRender();
+              this.showToast('Family tree imported successfully!');
+            } else {
+              this.showToast('Invalid JSON structure');
+            }
+          } catch(err) {
+            this.showToast('Failed to parse JSON file');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      exportPNG() {
+        try {
+          const link = document.createElement('a');
+          link.download = `family_tree_${new Date().toISOString().slice(0,10)}.png`;
+          link.href = this.canvas.toDataURL('image/png');
+          link.click();
+          this.showToast('Exported canvas snapshot PNG!');
+        } catch (err) {
+          console.error('PNG export failed:', err);
+          this.showToast('PNG export failed. An external avatar image may block canvas export.');
+        }
+      }
+
+      showToast(msg) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = 'glass-panel px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-100 shadow-2xl border border-cyan-500/40 flex items-center space-x-2 animate-bounce pointer-events-auto';
+        toast.innerHTML = `<span class="text-cyan-400 text-sm offline-icon" aria-hidden="true" data-icon="ⓘ"></span><span>${msg}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3500);
+      }
+
+      showConfirm(title, msg, onOk) {
+        document.getElementById('confirmTitle').innerText = title;
+        document.getElementById('confirmMessage').innerText = msg;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.remove('hidden');
+
+        document.getElementById('confirmCancelBtn').onclick = () => modal.classList.add('hidden');
+        document.getElementById('confirmOkBtn').onclick = () => {
+          modal.classList.add('hidden');
+          onOk();
+        };
+      }
+    }
+
+    // Launch Application
+    let app;
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        app = new FamilyTreeApp();
+      } catch (err) {
+        console.error('KinTree failed to initialize:', err);
+        const container = document.getElementById('toastContainer');
+        if (container) {
+          container.innerHTML = `
+            <div class="glass-panel px-4 py-3 rounded-xl text-xs font-semibold text-rose-200 shadow-2xl border border-rose-500/40">
+              KinTree failed to start. Open the browser console (F12) for details.
+            </div>`;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
