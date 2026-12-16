@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 
 interface ToolbarProps {
+  canEdit: boolean;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onFitToScreen: () => void;
@@ -25,6 +26,7 @@ interface ToolbarProps {
 
 export default function Toolbar(props: ToolbarProps) {
   const {
+    canEdit,
     onZoomIn,
     onZoomOut,
     onFitToScreen,
@@ -97,13 +99,15 @@ export default function Toolbar(props: ToolbarProps) {
               <Download className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
               Export Tree (JSON)
             </button>
-            <button
-              onClick={() => { fileInputRef.current?.click(); setMenuOpen(false); }}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors"
-            >
-              <Upload className="w-4 h-4 text-amber-500 dark:text-amber-400" />
-              Import Tree (JSON)
-            </button>
+            {canEdit && (
+              <button
+                onClick={() => { fileInputRef.current?.click(); setMenuOpen(false); }}
+                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors"
+              >
+                <Upload className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+                Import Tree (JSON)
+              </button>
+            )}
           </div>
         )}
         <input

@@ -8,6 +8,7 @@ import {
   Trash2,
   UserPlus,
   UserCircle,
+  Lock,
 } from 'lucide-react';
 import type { Person } from '../types';
 import { getGenderColor, parseYear } from '../treeUtils';
@@ -15,6 +16,7 @@ import { getGenderColor, parseYear } from '../treeUtils';
 interface InspectorPanelProps {
   person: Person | null;
   people: Person[];
+  canEdit: boolean;
   onClose: () => void;
   onSelect: (id: string) => void;
   onEdit: (id: string) => void;
@@ -22,10 +24,11 @@ interface InspectorPanelProps {
   onAddChild: (parentId: string) => void;
   onAddSpouse: (personId: string) => void;
   onAddParent: (childId: string) => void;
+  onOpenAuth: () => void;
 }
 
 export default function InspectorPanel(props: InspectorPanelProps) {
-  const { person, people, onClose, onSelect, onEdit, onDelete, onAddChild, onAddSpouse, onAddParent } = props;
+  const { person, people, canEdit, onClose, onSelect, onEdit, onDelete, onAddChild, onAddSpouse, onAddParent, onOpenAuth } = props;
 
   if (!person) return null;
 
@@ -189,45 +192,58 @@ export default function InspectorPanel(props: InspectorPanelProps) {
 
       {/* Footer Actions */}
       <div className="p-4 border-t border-slate-200 dark:border-slate-700/50 space-y-2">
-        <div className="grid grid-cols-3 gap-2">
+        {canEdit ? (
+          <>
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                onClick={() => onAddParent(person.id)}
+                className="flex flex-col items-center gap-1 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/60 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-300 text-xs transition-colors"
+              >
+                <UserCircle className="w-4 h-4" />
+                Parent
+              </button>
+              <button
+                onClick={() => onAddSpouse(person.id)}
+                className="flex flex-col items-center gap-1 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/60 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-300 text-xs transition-colors"
+              >
+                <Heart className="w-4 h-4" />
+                Spouse
+              </button>
+              <button
+                onClick={() => onAddChild(person.id)}
+                className="flex flex-col items-center gap-1 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/60 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-300 text-xs transition-colors"
+              >
+                <UserPlus className="w-4 h-4" />
+                Child
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => onEdit(person.id)}
+                className="flex items-center justify-center gap-2 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 dark:bg-sky-500/20 dark:hover:bg-sky-500/30 text-sky-700 dark:text-sky-300 text-sm font-medium transition-colors"
+              >
+                <Pencil className="w-4 h-4" />
+                Edit
+              </button>
+              <button
+                onClick={() => onDelete(person.id)}
+                className="flex items-center justify-center gap-2 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 dark:bg-rose-500/20 dark:hover:bg-rose-500/30 text-rose-700 dark:text-rose-300 text-sm font-medium transition-colors"
+              >
+                <Trash2 className="w-4 h-4" />
+                Delete
+              </button>
+            </div>
+          </>
+        ) : (
           <button
-            onClick={() => onAddParent(person.id)}
-            className="flex flex-col items-center gap-1 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/60 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-300 text-xs transition-colors"
+            type="button"
+            onClick={onOpenAuth}
+            className="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/60 dark:hover:bg-slate-700/60 text-slate-600 dark:text-slate-300 text-xs font-medium transition-colors"
           >
-            <UserCircle className="w-4 h-4" />
-            Parent
+            <Lock className="w-3.5 h-3.5" />
+            Sign in as an editor to modify
           </button>
-          <button
-            onClick={() => onAddSpouse(person.id)}
-            className="flex flex-col items-center gap-1 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/60 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-300 text-xs transition-colors"
-          >
-            <Heart className="w-4 h-4" />
-            Spouse
-          </button>
-          <button
-            onClick={() => onAddChild(person.id)}
-            className="flex flex-col items-center gap-1 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/60 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-300 text-xs transition-colors"
-          >
-            <UserPlus className="w-4 h-4" />
-            Child
-          </button>
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            onClick={() => onEdit(person.id)}
-            className="flex items-center justify-center gap-2 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 dark:bg-sky-500/20 dark:hover:bg-sky-500/30 text-sky-700 dark:text-sky-300 text-sm font-medium transition-colors"
-          >
-            <Pencil className="w-4 h-4" />
-            Edit
-          </button>
-          <button
-            onClick={() => onDelete(person.id)}
-            className="flex items-center justify-center gap-2 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 dark:bg-rose-500/20 dark:hover:bg-rose-500/30 text-rose-700 dark:text-rose-300 text-sm font-medium transition-colors"
-          >
-            <Trash2 className="w-4 h-4" />
-            Delete
-          </button>
-        </div>
+        )}
       </div>
     </div>
   );

@@ -1,14 +1,24 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import type { User } from '@supabase/supabase-js';
+import { Loader2, LogIn } from 'lucide-react';
 import TreeCanvas, { type TreeCanvasHandle } from './components/TreeCanvas';
 import Header from './components/Header';
 import InspectorPanel from './components/InspectorPanel';
 import PersonModal from './components/PersonModal';
 import ConfirmModal from './components/ConfirmModal';
+import AuthModal from './components/AuthModal';
 import Toast, { type ToastData, type ToastType } from './components/Toast';
 import Toolbar from './components/Toolbar';
-import { SAMPLE_TREE } from './sampleData';
 import { calculateLayout } from './treeUtils';
-import type { Person, Theme } from './types';
+import { supabase } from './lib/supabase';
+import {
+  fetchPeople,
+  fetchUserProfile,
+  upsertPeople,
+  deletePersonAndUpdateRelatives,
+  replaceAllPeople,
+} from './lib/peopleService';
+import type { Person, Theme, UserProfile } from './types';
 
 const NODE_WIDTH = 180;
 const NODE_HEIGHT = 90;
@@ -26,21 +36,39 @@ function getInitialTheme(): Theme {
 
 export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
-  const [people, setPeople] = useState<Person[]>(SAMPLE_TREE);
+  const [people, setPeople] = useState<Person[]>([]);
+  const [loadingTree, setLoadingTree] = useState(true);
+  const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [hideSpouses, setHideSpouses] = useState(false);
   const [layoutSpacingMode, setLayoutSpacingMode] = useState<'normal' | 'compact'>('normal');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const [modalState, setModalState] = useState<{ mode: 'add' | 'edit'; person: Person | null; relationType: string; relationTargetId: string | null } | null>(null);
+  const [modalState, setModalState] = useState<{
+    mode: 'add' | 'edit';
+    person: Person | null;
+    relationType: string;
+    relationTargetId: string | null;
+  } | null>(null);
   const [confirmState, setConfirmState] = useState<{ personId: string; personName: string } | null>(null);
   const [toasts, setToasts] = useState<ToastData[]>([]);
 
   const canvasRef = useRef<TreeCanvasHandle>(null);
 
+  const canEdit = profile?.role === 'admin' || profile?.role === 'editor';
+
   const positions = useMemo(
-    () => calculateLayout(people, hideSpouses, { nodeWidth: NODE_WIDTH, nodeHeight: NODE_HEIGHT, levelHeight: 180, layoutSpacingMode }),
+    () =>
+      calculateLayout(people, hideSpouses, {
+        nodeWidth: NODE_WIDTH,
+        nodeHeight: NODE_HEIGHT,
+        levelHeight: 180,
+        layoutSpacingMode,
+      }),
     [people, hideSpouses, layoutSpacingMode]
   );
 
@@ -52,9 +80,10 @@ export default function App() {
   const searchResults = useMemo(() => {
     if (!searchQuery.trim()) return [];
     const q = searchQuery.toLowerCase();
-    return people.filter((p) =>
-      `${p.firstName} ${p.lastName}`.toLowerCase().includes(q) ||
-      (p.birthPlace?.toLowerCase().includes(q) ?? false)
+    return people.filter(
+      (p) =>
+        `${p.firstName} ${p.lastName}`.toLowerCase().includes(q) ||
+        (p.birthPlace?.toLowerCase().includes(q) ?? false)
     );
   }, [searchQuery, people]);
 
@@ -81,12 +110,63 @@ export default function App() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
-  // Fit to screen on initial load
+  // Load family tree from Supabase on mount
+  const loadPeople = useCallback(async () => {
+    setLoadingTree(true);
+    try {
+      const data = await fetchPeople();
+      setPeople(data);
+      setTimeout(() => {
+        canvasRef.current?.fitToScreen();
+      }, 100);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to load family tree';
+      showToast('error', msg);
+    } finally {
+      setLoadingTree(false);
+    }
+  }, [showToast]);
+
   useEffect(() => {
-    const timer = setTimeout(() => {
-      canvasRef.current?.fitToScreen();
-    }, 100);
-    return () => clearTimeout(timer);
+    void loadPeople();
+  }, [loadPeople]);
+
+  // Sync Supabase Auth session and user profile/role
+  useEffect(() => {
+    let active = true;
+
+    const loadProfileForUser = async (currentUser: User | null) => {
+      if (!currentUser) {
+        if (active) setProfile(null);
+        return;
+      }
+      try {
+        const p = await fetchUserProfile(currentUser.id);
+        if (active) setProfile(p);
+      } catch {
+        if (active) setProfile(null);
+      }
+    };
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!active) return;
+      const currentUser = session?.user ?? null;
+      setUser(currentUser);
+      void loadProfileForUser(currentUser);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      const currentUser = session?.user ?? null;
+      setUser(currentUser);
+      void loadProfileForUser(currentUser);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   // Refit when spouse visibility changes
@@ -109,125 +189,171 @@ export default function App() {
 
   const generateId = () => `p${Date.now()}-${Math.floor(Math.random() * 10000)}`;
 
-  const handleAddPerson = useCallback(() => {
-    setModalState({ mode: 'add', person: null, relationType: '', relationTargetId: null });
-  }, []);
-
-  const handleAddChild = useCallback((parentId: string) => {
-    setModalState({ mode: 'add', person: null, relationType: 'child', relationTargetId: parentId });
-  }, []);
-
-  const handleAddSpouse = useCallback((personId: string) => {
-    setModalState({ mode: 'add', person: null, relationType: 'spouse', relationTargetId: personId });
-  }, []);
-
-  const handleAddParent = useCallback((childId: string) => {
-    setModalState({ mode: 'add', person: null, relationType: 'parent', relationTargetId: childId });
-  }, []);
-
-  const handleEditPerson = useCallback((id: string) => {
-    const person = people.find((p) => p.id === id);
-    if (person) {
-      setModalState({ mode: 'edit', person, relationType: '', relationTargetId: null });
-    }
-  }, [people]);
-
-  const handleDeletePerson = useCallback((id: string) => {
-    const person = people.find((p) => p.id === id);
-    if (person) {
-      setConfirmState({ personId: id, personName: `${person.firstName} ${person.lastName}` });
-    }
-  }, [people]);
-
-  const handleSavePerson = useCallback((person: Person) => {
-    if (modalState?.mode === 'edit') {
-      setPeople((prev) => prev.map((p) => (p.id === person.id ? person : p)));
-      showToast('success', `${person.firstName} ${person.lastName} updated`);
+  const requireEditor = useCallback(() => {
+    if (canEdit) return true;
+    if (!user) {
+      setAuthModalOpen(true);
+      showToast('info', 'Please sign in with an editor account to make changes');
     } else {
-      const newId = generateId();
-      const newPerson: Person = { ...person, id: newId };
+      showToast('error', 'Your account has view-only access. Ask an admin for editor permissions.');
+    }
+    return false;
+  }, [canEdit, user, showToast]);
 
-      if (modalState?.relationType && modalState.relationTargetId) {
-        const targetId = modalState.relationTargetId;
-        const relType = modalState.relationType;
+  const handleAddPerson = useCallback(() => {
+    if (!requireEditor()) return;
+    setModalState({ mode: 'add', person: null, relationType: '', relationTargetId: null });
+  }, [requireEditor]);
 
-        if (relType === 'child') {
-          // New person is a child of target
-          newPerson.parents = [targetId];
-          const target = people.find((p) => p.id === targetId);
-          if (target?.spouses && target.spouses.length > 0) {
-            newPerson.parents = [targetId, target.spouses[0]];
-          }
-        } else if (relType === 'spouse') {
-          // New person is a spouse of target
-          newPerson.spouses = [targetId];
-          const targetChildren = people.find((p) => p.id === targetId)?.children ?? [];
-          newPerson.children = [...targetChildren];
-        } else if (relType === 'parent') {
-          // New person is a parent of target
-          newPerson.children = [targetId];
-        }
+  const handleAddChild = useCallback(
+    (parentId: string) => {
+      if (!requireEditor()) return;
+      setModalState({ mode: 'add', person: null, relationType: 'child', relationTargetId: parentId });
+    },
+    [requireEditor]
+  );
+
+  const handleAddSpouse = useCallback(
+    (personId: string) => {
+      if (!requireEditor()) return;
+      setModalState({ mode: 'add', person: null, relationType: 'spouse', relationTargetId: personId });
+    },
+    [requireEditor]
+  );
+
+  const handleAddParent = useCallback(
+    (childId: string) => {
+      if (!requireEditor()) return;
+      setModalState({ mode: 'add', person: null, relationType: 'parent', relationTargetId: childId });
+    },
+    [requireEditor]
+  );
+
+  const handleEditPerson = useCallback(
+    (id: string) => {
+      if (!requireEditor()) return;
+      const person = people.find((p) => p.id === id);
+      if (person) {
+        setModalState({ mode: 'edit', person, relationType: '', relationTargetId: null });
       }
+    },
+    [people, requireEditor]
+  );
 
-      setPeople((prev) => {
-        let updated = [...prev, newPerson];
+  const handleDeletePerson = useCallback(
+    (id: string) => {
+      if (!requireEditor()) return;
+      const person = people.find((p) => p.id === id);
+      if (person) {
+        setConfirmState({ personId: id, personName: `${person.firstName} ${person.lastName}` });
+      }
+    },
+    [people, requireEditor]
+  );
 
-        if (modalState?.relationType && modalState.relationTargetId) {
-          const targetId = modalState.relationTargetId;
-          const relType = modalState.relationType;
+  const handleSavePerson = useCallback(
+    async (person: Person) => {
+      if (!requireEditor()) return;
 
-          updated = updated.map((p) => {
+      const currentModal = modalState;
+      setModalState(null);
+
+      try {
+        if (currentModal?.mode === 'edit') {
+          await upsertPeople([person], user?.id);
+          setPeople((prev) => prev.map((p) => (p.id === person.id ? person : p)));
+          showToast('success', `${person.firstName} ${person.lastName} updated`);
+          return;
+        }
+
+        const newId = generateId();
+        const newPerson: Person = { ...person, id: newId };
+        const modifiedRelatives: Person[] = [];
+
+        if (currentModal?.relationType && currentModal.relationTargetId) {
+          const targetId = currentModal.relationTargetId;
+          const relType = currentModal.relationType;
+          const target = people.find((p) => p.id === targetId);
+
+          if (relType === 'child') {
+            newPerson.parents = [targetId];
+            if (target?.spouses && target.spouses.length > 0) {
+              newPerson.parents = [targetId, target.spouses[0]];
+            }
+          } else if (relType === 'spouse') {
+            newPerson.spouses = [targetId];
+            const targetChildren = target?.children ?? [];
+            newPerson.children = [...targetChildren];
+          } else if (relType === 'parent') {
+            newPerson.children = [targetId];
+          }
+
+          people.forEach((p) => {
             if (relType === 'child' && p.id === targetId) {
-              return { ...p, children: [...new Set([...p.children, newId])] };
+              modifiedRelatives.push({ ...p, children: [...new Set([...p.children, newId])] });
+            } else if (relType === 'child' && target?.spouses.includes(p.id)) {
+              modifiedRelatives.push({ ...p, children: [...new Set([...p.children, newId])] });
+            } else if (relType === 'spouse' && p.id === targetId) {
+              modifiedRelatives.push({ ...p, spouses: [...new Set([...p.spouses, newId])] });
+            } else if (relType === 'parent' && p.id === targetId) {
+              modifiedRelatives.push({ ...p, parents: [...new Set([...p.parents, newId])] });
             }
-            if (relType === 'child') {
-              // Also add to spouse's children
-              const target = prev.find((pp) => pp.id === targetId);
-              if (target?.spouses.includes(p.id)) {
-                return { ...p, children: [...new Set([...p.children, newId])] };
-              }
-            }
-            if (relType === 'spouse' && p.id === targetId) {
-              return { ...p, spouses: [...new Set([...p.spouses, newId])] };
-            }
-            if (relType === 'parent' && p.id === targetId) {
-              return { ...p, parents: [...new Set([...p.parents, newId])] };
-            }
-            return p;
           });
         }
 
-        return updated;
-      });
+        await upsertPeople([newPerson, ...modifiedRelatives], user?.id);
 
-      showToast('success', `${person.firstName} ${person.lastName} added`);
-    }
+        const modifiedMap = new Map(modifiedRelatives.map((r) => [r.id, r]));
+        setPeople((prev) => [...prev.map((p) => modifiedMap.get(p.id) ?? p), newPerson]);
+        showToast('success', `${person.firstName} ${person.lastName} added`);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Failed to save changes';
+        showToast('error', `Save failed: ${msg}`);
+      }
+    },
+    [modalState, people, requireEditor, showToast, user?.id]
+  );
 
-    setModalState(null);
-  }, [modalState, people, showToast]);
-
-  const handleConfirmDelete = useCallback(() => {
+  const handleConfirmDelete = useCallback(async () => {
     if (!confirmState) return;
-    const { personId } = confirmState;
+    if (!requireEditor()) return;
 
-    setPeople((prev) => {
-      const person = prev.find((p) => p.id === personId);
-      if (!person) return prev;
+    const { personId, personName } = confirmState;
+    setConfirmState(null);
 
-      return prev
-        .filter((p) => p.id !== personId)
-        .map((p) => ({
+    const updatedRelatives: Person[] = [];
+    const remaining: Person[] = [];
+
+    people.forEach((p) => {
+      if (p.id === personId) return;
+      const hadRef =
+        p.parents.includes(personId) ||
+        p.spouses.includes(personId) ||
+        p.children.includes(personId);
+      if (hadRef) {
+        const cleaned: Person = {
           ...p,
           parents: p.parents.filter((id) => id !== personId),
           spouses: p.spouses.filter((id) => id !== personId),
           children: p.children.filter((id) => id !== personId),
-        }));
+        };
+        updatedRelatives.push(cleaned);
+        remaining.push(cleaned);
+      } else {
+        remaining.push(p);
+      }
     });
 
-    setSelectedId(null);
-    setConfirmState(null);
-    showToast('info', `${confirmState.personName} removed from tree`);
-  }, [confirmState, showToast]);
+    try {
+      await deletePersonAndUpdateRelatives(personId, updatedRelatives, user?.id);
+      setPeople(remaining);
+      setSelectedId(null);
+      showToast('info', `${personName} removed from tree`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to delete person';
+      showToast('error', `Delete failed: ${msg}`);
+    }
+  }, [confirmState, people, requireEditor, showToast, user?.id]);
 
   const handleExport = useCallback(() => {
     const data = JSON.stringify(people, null, 2);
@@ -241,25 +367,43 @@ export default function App() {
     showToast('success', 'Tree exported as JSON');
   }, [people, showToast]);
 
-  const handleImport = useCallback((file: File) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const data = JSON.parse(e.target?.result as string);
-        if (!Array.isArray(data)) throw new Error('Invalid format');
-        setPeople(data);
-        setSelectedId(null);
-        showToast('success', `Imported ${data.length} people`);
-        setTimeout(() => canvasRef.current?.fitToScreen(), 200);
-      } catch {
-        showToast('error', 'Failed to import: invalid JSON file');
-      }
-    };
-    reader.readAsText(file);
+  const handleImport = useCallback(
+    (file: File) => {
+      if (!requireEditor()) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const data = JSON.parse(e.target?.result as string);
+          if (!Array.isArray(data)) throw new Error('Invalid format');
+          const imported = data as Person[];
+          await replaceAllPeople(
+            imported,
+            people.map((p) => p.id),
+            user?.id
+          );
+          setPeople(imported);
+          setSelectedId(null);
+          showToast('success', `Imported ${imported.length} people into Supabase`);
+          setTimeout(() => canvasRef.current?.fitToScreen(), 200);
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : 'invalid JSON file';
+          showToast('error', `Failed to import: ${msg}`);
+        }
+      };
+      reader.readAsText(file);
+    },
+    [people, requireEditor, showToast, user?.id]
+  );
+
+  const handleSignOut = useCallback(async () => {
+    await supabase.auth.signOut();
+    setUser(null);
+    setProfile(null);
+    showToast('info', 'Signed out');
   }, [showToast]);
 
   const handleZoomIn = useCallback(() => {
-    // Simulated zoom via canvas - we need to expose this
     const canvas = document.querySelector('canvas');
     if (canvas) {
       const wheelEvent = new WheelEvent('wheel', { deltaY: -100, bubbles: true });
@@ -280,6 +424,7 @@ export default function App() {
       <TreeCanvas
         ref={canvasRef}
         theme={theme}
+        canEdit={canEdit}
         people={people}
         positions={positions}
         selectedId={selectedId}
@@ -306,16 +451,24 @@ export default function App() {
         onAddPerson={handleAddPerson}
         theme={theme}
         onToggleTheme={handleToggleTheme}
+        userEmail={user?.email ?? null}
+        userRole={profile?.role ?? null}
+        canEdit={canEdit}
+        onOpenAuth={() => setAuthModalOpen(true)}
+        onSignOut={handleSignOut}
       />
 
       <Toolbar
+        canEdit={canEdit}
         onZoomIn={handleZoomIn}
         onZoomOut={handleZoomOut}
         onFitToScreen={() => canvasRef.current?.fitToScreen()}
         hideSpouses={hideSpouses}
         onToggleHideSpouses={() => setHideSpouses((v) => !v)}
         layoutSpacingMode={layoutSpacingMode}
-        onToggleLayoutSpacing={() => setLayoutSpacingMode((m) => (m === 'normal' ? 'compact' : 'normal'))}
+        onToggleLayoutSpacing={() =>
+          setLayoutSpacingMode((m) => (m === 'normal' ? 'compact' : 'normal'))
+        }
         onExport={handleExport}
         onImport={handleImport}
       />
@@ -324,6 +477,7 @@ export default function App() {
         <InspectorPanel
           person={selectedPerson}
           people={people}
+          canEdit={canEdit}
           onClose={() => setSelectedId(null)}
           onSelect={handleSelect}
           onEdit={handleEditPerson}
@@ -331,6 +485,7 @@ export default function App() {
           onAddChild={handleAddChild}
           onAddSpouse={handleAddSpouse}
           onAddParent={handleAddParent}
+          onOpenAuth={() => setAuthModalOpen(true)}
         />
       )}
 
@@ -352,6 +507,16 @@ export default function App() {
         />
       )}
 
+      {authModalOpen && (
+        <AuthModal
+          onClose={() => setAuthModalOpen(false)}
+          onSuccess={() => {
+            setAuthModalOpen(false);
+            showToast('success', 'Signed in successfully');
+          }}
+        />
+      )}
+
       {/* Toasts */}
       <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 items-center">
         {toasts.map((toast) => (
@@ -359,12 +524,46 @@ export default function App() {
         ))}
       </div>
 
-      {/* Empty state hint */}
-      {people.length === 0 && (
+      {/* Loading state */}
+      {loadingTree && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="text-center">
-            <p className="text-slate-600 dark:text-slate-400 text-lg">Your family tree is empty</p>
-            <p className="text-slate-500 text-sm mt-1">Click "Add Person" to get started</p>
+          <div className="glass-panel-light px-5 py-3 rounded-xl flex items-center gap-3 shadow-xl">
+            <Loader2 className="w-5 h-5 text-sky-500 animate-spin" />
+            <span className="text-sm text-slate-700 dark:text-slate-200 font-medium">
+              Loading family tree...
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Empty state hint */}
+      {!loadingTree && people.length === 0 && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div className="text-center pointer-events-auto">
+            <p className="text-slate-700 dark:text-slate-300 text-lg font-medium">
+              Your family tree is empty
+            </p>
+            {canEdit ? (
+              <p className="text-slate-500 text-sm mt-1">Click &quot;Add Person&quot; to get started</p>
+            ) : user ? (
+              <p className="text-slate-500 text-sm mt-1">
+                Signed in as viewer — ask an admin to grant your account editor access
+              </p>
+            ) : (
+              <div className="mt-3 flex flex-col items-center gap-2">
+                <p className="text-slate-500 text-sm">
+                  Sign in with an editor account to start adding family members
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setAuthModalOpen(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-sky-500 to-cyan-400 text-white text-sm font-semibold hover:shadow-lg hover:shadow-sky-500/30 transition-all"
+                >
+                  <LogIn className="w-4 h-4" />
+                  Sign In to Edit
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

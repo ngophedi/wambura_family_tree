@@ -16,6 +16,7 @@ export interface TreeCanvasHandle {
 
 interface TreeCanvasProps {
   theme: Theme;
+  canEdit: boolean;
   people: Person[];
   positions: Map<string, NodePosition>;
   selectedId: string | null;
@@ -51,6 +52,7 @@ interface ContextMenuState {
 const TreeCanvas = forwardRef<TreeCanvasHandle, TreeCanvasProps>((props, ref) => {
   const {
     theme,
+    canEdit,
     people,
     positions,
     selectedId,
@@ -524,6 +526,7 @@ const TreeCanvas = forwardRef<TreeCanvasHandle, TreeCanvasProps>((props, ref) =>
 
   const handleContextMenu = (e: React.MouseEvent) => {
     e.preventDefault();
+    if (!canEdit) return;
     const { x: wx, y: wy } = screenToWorld(e.clientX, e.clientY);
     const hit = hitTestNode(wx, wy);
     if (hit) {

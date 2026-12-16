@@ -8,8 +8,11 @@ import {
   Layers,
   Sun,
   Moon,
+  LogIn,
+  LogOut,
+  ShieldCheck,
 } from 'lucide-react';
-import type { Person, Theme } from '../types';
+import type { Person, Theme, UserRole } from '../types';
 
 interface HeaderProps {
   people: Person[];
@@ -20,6 +23,11 @@ interface HeaderProps {
   onAddPerson: () => void;
   theme: Theme;
   onToggleTheme: () => void;
+  userEmail: string | null;
+  userRole: UserRole | null;
+  canEdit: boolean;
+  onOpenAuth: () => void;
+  onSignOut: () => void;
 }
 
 export default function Header(props: HeaderProps) {
@@ -32,6 +40,11 @@ export default function Header(props: HeaderProps) {
     onAddPerson,
     theme,
     onToggleTheme,
+    userEmail,
+    userRole,
+    canEdit,
+    onOpenAuth,
+    onSignOut,
   } = props;
 
   const [searchFocused, setSearchFocused] = useState(false);
@@ -163,13 +176,52 @@ export default function Header(props: HeaderProps) {
           >
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
-          <button
-            onClick={onAddPerson}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gradient-to-r from-sky-500 to-cyan-400 text-white text-sm font-semibold hover:shadow-lg hover:shadow-sky-500/30 transition-all"
-          >
-            <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">Add Person</span>
-          </button>
+
+          {canEdit && (
+            <button
+              onClick={onAddPerson}
+              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gradient-to-r from-sky-500 to-cyan-400 text-white text-sm font-semibold hover:shadow-lg hover:shadow-sky-500/30 transition-all"
+            >
+              <Plus className="w-4 h-4" />
+              <span className="hidden sm:inline">Add Person</span>
+            </button>
+          )}
+
+          {userEmail ? (
+            <div className="flex items-center gap-1.5">
+              <div
+                className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/50 text-xs text-slate-700 dark:text-slate-300"
+                title={`${userEmail} (${userRole ?? 'viewer'})`}
+              >
+                {canEdit && <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />}
+                <span className="max-w-[140px] truncate">{userEmail}</span>
+                {userRole && (
+                  <span className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 capitalize font-medium">
+                    {userRole}
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={onSignOut}
+                title="Sign Out"
+                aria-label="Sign Out"
+                className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/70 dark:hover:bg-slate-700/70 border border-slate-200 dark:border-slate-700/50 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors"
+              >
+                <LogOut className="w-4 h-4" />
+                <span className="hidden sm:inline">Sign Out</span>
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenAuth}
+              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-700/50 text-white text-sm font-medium transition-colors"
+            >
+              <LogIn className="w-4 h-4" />
+              <span className="hidden sm:inline">Sign In</span>
+            </button>
+          )}
         </div>
       </div>
     </header>

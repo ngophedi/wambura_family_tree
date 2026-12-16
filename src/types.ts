@@ -1,5 +1,14 @@
 export type Theme = 'dark' | 'light';
 
+export type UserRole = 'admin' | 'editor' | 'viewer';
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  fullName: string;
+  role: UserRole;
+}
+
 export type Gender = 'male' | 'female' | 'other';
 
 export interface Person {
