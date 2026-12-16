@@ -77,6 +77,10 @@ const TreeCanvas = forwardRef<TreeCanvasHandle, TreeCanvasProps>((props, ref) =>
   const dragRef = useRef<DragState>({ isDragging: false, startX: 0, startY: 0, startOffsetX: 0, startOffsetY: 0, moved: false });
   const pinchRef = useRef({ dist: 0, scale: 1 });
   const unionHitsRef = useRef<UnionHitArea[]>([]);
+  const imageCacheRef = useRef<
+    Map<string, { img: HTMLImageElement; status: 'loading' | 'loaded' | 'error' }>
+  >(new Map());
+  const drawRef = useRef<() => void>(() => {});
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
 
   const themeRef = useRef(theme);
@@ -321,16 +325,37 @@ const TreeCanvas = forwardRef<TreeCanvasHandle, TreeCanvasProps>((props, ref) =>
       roundRect(ctx, avatarX, avatarY, avatarSize, avatarSize, 26);
       ctx.clip();
 
+      let drewPhoto = false;
       if (person.avatarUrl) {
-        const img = new Image();
-        img.src = person.avatarUrl;
-        try {
-          ctx.drawImage(img, avatarX, avatarY, avatarSize, avatarSize);
-        } catch {
-          ctx.fillStyle = getGenderColor(person.gender);
-          ctx.fillRect(avatarX, avatarY, avatarSize, avatarSize);
+        const cache = imageCacheRef.current;
+        let entry = cache.get(person.avatarUrl);
+        if (!entry) {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          entry = { img, status: 'loading' };
+          cache.set(person.avatarUrl, entry);
+          img.onload = () => {
+            entry!.status = 'loaded';
+            drawRef.current();
+          };
+          img.onerror = () => {
+            entry!.status = 'error';
+            drawRef.current();
+          };
+          img.src = person.avatarUrl;
         }
-      } else {
+
+        if (entry.status === 'loaded' && entry.img.naturalWidth > 0 && entry.img.naturalHeight > 0) {
+          try {
+            drawImageCover(ctx, entry.img, avatarX, avatarY, avatarSize, avatarSize);
+            drewPhoto = true;
+          } catch {
+            drewPhoto = false;
+          }
+        }
+      }
+
+      if (!drewPhoto) {
         const grad = ctx.createLinearGradient(avatarX, avatarY, avatarX + avatarSize, avatarY + avatarSize);
         grad.addColorStop(0, getGenderColor(person.gender));
         grad.addColorStop(1, adjustColor(getGenderColor(person.gender), -30));
@@ -392,6 +417,8 @@ const TreeCanvas = forwardRef<TreeCanvasHandle, TreeCanvasProps>((props, ref) =>
 
     ctx.restore();
   }, [getP, nodeWidth, nodeHeight]);
+
+  drawRef.current = draw;
 
   const resize = useCallback(() => {
     const canvas = canvasRef.current;
@@ -677,6 +704,24 @@ function ContextMenuItem({ icon, label, onClick, danger }: { icon: React.ReactNo
       {label}
     </button>
   );
+}
+
+function drawImageCover(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number
+) {
+  const iw = img.naturalWidth;
+  const ih = img.naturalHeight;
+  const scale = Math.max(dw / iw, dh / ih);
+  const sw = dw / scale;
+  const sh = dh / scale;
+  const sx = (iw - sw) / 2;
+  const sy = (ih - sh) / 2;
+  ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {

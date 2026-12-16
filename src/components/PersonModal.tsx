@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { X, Upload, Trash2, Loader2, AlertCircle } from 'lucide-react';
 import type { Person, Gender } from '../types';
+import { getGenderColor, getInitials } from '../treeUtils';
+import { uploadPersonAvatar } from '../lib/storageService';
 
 interface PersonModalProps {
   initialPerson: Person | null;
@@ -27,20 +29,44 @@ const emptyPerson: Person = {
 
 export default function PersonModal({ initialPerson, mode, onClose, onSave }: PersonModalProps) {
   const [form, setForm] = useState<Person>(initialPerson ?? emptyPerson);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setForm(initialPerson ?? emptyPerson);
+    setUploadError(null);
   }, [initialPerson]);
 
   const update = (field: keyof Person, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setUploading(true);
+    setUploadError(null);
+    try {
+      const publicUrl = await uploadPersonAvatar(file, form.id || undefined);
+      setForm((prev) => ({ ...prev, avatarUrl: publicUrl }));
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Failed to upload photo');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (uploading) return;
     if (!form.firstName.trim() || !form.lastName.trim()) return;
     onSave(form);
   };
+
+  const initials = getInitials(form) || '?';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -65,6 +91,90 @@ export default function PersonModal({ initialPerson, mode, onClose, onSave }: Pe
 
         {/* Body */}
         <div className="p-6 space-y-4">
+          {/* Profile Photo */}
+          <Field label="Profile Photo">
+            <div className="flex items-center gap-4">
+              <div className="relative flex-shrink-0">
+                {form.avatarUrl ? (
+                  <img
+                    src={form.avatarUrl}
+                    alt="Avatar preview"
+                    className="w-16 h-16 rounded-2xl object-cover border-2 shadow-md"
+                    style={{ borderColor: getGenderColor(form.gender) }}
+                  />
+                ) : (
+                  <div
+                    className="w-16 h-16 rounded-2xl flex items-center justify-center text-xl font-bold text-white shadow-md"
+                    style={{ background: getGenderColor(form.gender) }}
+                  >
+                    {initials}
+                  </div>
+                )}
+                {uploading && (
+                  <div className="absolute inset-0 rounded-2xl bg-slate-950/60 flex items-center justify-center">
+                    <Loader2 className="w-5 h-5 text-white animate-spin" />
+                  </div>
+                )}
+              </div>
+
+              <div className="flex-1 space-y-2 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={uploading}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 dark:bg-sky-500/20 dark:hover:bg-sky-500/30 text-sky-700 dark:text-sky-300 text-xs font-semibold transition-colors disabled:opacity-60"
+                  >
+                    {uploading ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="w-3.5 h-3.5" />
+                    )}
+                    {uploading ? 'Uploading...' : form.avatarUrl ? 'Change Photo' : 'Upload Photo'}
+                  </button>
+
+                  {form.avatarUrl && !uploading && (
+                    <button
+                      type="button"
+                      onClick={() => update('avatarUrl', '')}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-medium transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Remove
+                    </button>
+                  )}
+                </div>
+
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  JPG, PNG, WebP or GIF up to 5 MB
+                </p>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+              </div>
+            </div>
+
+            {uploadError && (
+              <div className="flex items-center gap-2 mt-2 text-xs text-rose-600 dark:text-rose-400">
+                <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
+                <span>{uploadError}</span>
+              </div>
+            )}
+
+            <input
+              type="text"
+              value={form.avatarUrl ?? ''}
+              onChange={(e) => update('avatarUrl', e.target.value)}
+              className="form-input mt-2 text-xs"
+              placeholder="Or paste an image URL (https://...)"
+            />
+          </Field>
+
           <div className="grid grid-cols-2 gap-4">
             <Field label="First Name" required>
               <input
@@ -83,7 +193,7 @@ export default function PersonModal({ initialPerson, mode, onClose, onSave }: Pe
                 onChange={(e) => update('lastName', e.target.value)}
                 required
                 className="form-input"
-                placeholder="Doe"
+                placeholder="Wambura"
               />
             </Field>
           </div>
@@ -94,7 +204,7 @@ export default function PersonModal({ initialPerson, mode, onClose, onSave }: Pe
               value={form.middleName ?? ''}
               onChange={(e) => update('middleName', e.target.value)}
               className="form-input"
-              placeholder="Edward"
+              placeholder="Optional"
             />
           </Field>
 
@@ -148,17 +258,7 @@ export default function PersonModal({ initialPerson, mode, onClose, onSave }: Pe
               value={form.birthPlace ?? ''}
               onChange={(e) => update('birthPlace', e.target.value)}
               className="form-input"
-              placeholder="London, UK"
-            />
-          </Field>
-
-          <Field label="Avatar URL">
-            <input
-              type="text"
-              value={form.avatarUrl ?? ''}
-              onChange={(e) => update('avatarUrl', e.target.value)}
-              className="form-input"
-              placeholder="https://..."
+              placeholder="Nairobi, Kenya"
             />
           </Field>
 
@@ -184,7 +284,8 @@ export default function PersonModal({ initialPerson, mode, onClose, onSave }: Pe
           </button>
           <button
             type="submit"
-            className="px-5 py-2 rounded-lg bg-gradient-to-r from-sky-500 to-cyan-400 text-white text-sm font-semibold hover:shadow-lg hover:shadow-sky-500/30 transition-all"
+            disabled={uploading}
+            className="px-5 py-2 rounded-lg bg-gradient-to-r from-sky-500 to-cyan-400 text-white text-sm font-semibold hover:shadow-lg hover:shadow-sky-500/30 disabled:opacity-60 transition-all"
           >
             {mode === 'add' ? 'Add Person' : 'Save Changes'}
           </button>

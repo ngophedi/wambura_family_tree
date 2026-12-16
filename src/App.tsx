@@ -9,7 +9,12 @@ import ConfirmModal from './components/ConfirmModal';
 import AuthModal from './components/AuthModal';
 import Toast, { type ToastData, type ToastType } from './components/Toast';
 import Toolbar from './components/Toolbar';
-import { calculateLayout } from './treeUtils';
+import {
+  calculateLayout,
+  computeLinkUpdates,
+  computeUnlinkUpdates,
+  type LinkRelation,
+} from './treeUtils';
 import { supabase } from './lib/supabase';
 import {
   fetchPeople,
@@ -18,6 +23,7 @@ import {
   deletePersonAndUpdateRelatives,
   replaceAllPeople,
 } from './lib/peopleService';
+import { deleteAvatarFromStorage } from './lib/storageService';
 import type { Person, Theme, UserProfile } from './types';
 
 const NODE_WIDTH = 180;
@@ -260,8 +266,12 @@ export default function App() {
 
       try {
         if (currentModal?.mode === 'edit') {
+          const previousAvatar = people.find((p) => p.id === person.id)?.avatarUrl ?? '';
           await upsertPeople([person], user?.id);
           setPeople((prev) => prev.map((p) => (p.id === person.id ? person : p)));
+          if (previousAvatar && previousAvatar !== (person.avatarUrl ?? '')) {
+            void deleteAvatarFromStorage(previousAvatar);
+          }
           showToast('success', `${person.firstName} ${person.lastName} updated`);
           return;
         }
@@ -344,8 +354,13 @@ export default function App() {
       }
     });
 
+    const deletedPerson = people.find((p) => p.id === personId);
+
     try {
       await deletePersonAndUpdateRelatives(personId, updatedRelatives, user?.id);
+      if (deletedPerson?.avatarUrl) {
+        void deleteAvatarFromStorage(deletedPerson.avatarUrl);
+      }
       setPeople(remaining);
       setSelectedId(null);
       showToast('info', `${personName} removed from tree`);
@@ -354,6 +369,57 @@ export default function App() {
       showToast('error', `Delete failed: ${msg}`);
     }
   }, [confirmState, people, requireEditor, showToast, user?.id]);
+
+  const handleLinkRelation = useCallback(
+    async (sourceId: string, targetId: string, relation: LinkRelation) => {
+      if (!requireEditor()) return;
+
+      const { updated, error } = computeLinkUpdates(people, sourceId, targetId, relation);
+      if (error || updated.length === 0) {
+        showToast('error', error ?? 'Unable to link relationship');
+        return;
+      }
+
+      try {
+        await upsertPeople(updated, user?.id);
+        const updatedMap = new Map(updated.map((p) => [p.id, p]));
+        setPeople((prev) => prev.map((p) => updatedMap.get(p.id) ?? p));
+        const target = people.find((p) => p.id === targetId);
+        showToast(
+          'success',
+          `Linked ${target ? `${target.firstName} ${target.lastName}` : 'member'} as ${relation}`
+        );
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Failed to link relationship';
+        showToast('error', `Link failed: ${msg}`);
+      }
+    },
+    [people, requireEditor, showToast, user?.id]
+  );
+
+  const handleUnlinkRelation = useCallback(
+    async (sourceId: string, targetId: string, relation: LinkRelation) => {
+      if (!requireEditor()) return;
+
+      const updated = computeUnlinkUpdates(people, sourceId, targetId, relation);
+      if (updated.length === 0) return;
+
+      try {
+        await upsertPeople(updated, user?.id);
+        const updatedMap = new Map(updated.map((p) => [p.id, p]));
+        setPeople((prev) => prev.map((p) => updatedMap.get(p.id) ?? p));
+        const target = people.find((p) => p.id === targetId);
+        showToast(
+          'info',
+          `Unlinked ${target ? `${target.firstName} ${target.lastName}` : 'member'}`
+        );
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Failed to unlink relationship';
+        showToast('error', `Unlink failed: ${msg}`);
+      }
+    },
+    [people, requireEditor, showToast, user?.id]
+  );
 
   const handleExport = useCallback(() => {
     const data = JSON.stringify(people, null, 2);
@@ -485,6 +551,8 @@ export default function App() {
           onAddChild={handleAddChild}
           onAddSpouse={handleAddSpouse}
           onAddParent={handleAddParent}
+          onLinkRelation={handleLinkRelation}
+          onUnlinkRelation={handleUnlinkRelation}
           onOpenAuth={() => setAuthModalOpen(true)}
         />
       )}

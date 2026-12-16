@@ -1,3 +1,4 @@
+import { useState, useMemo, useEffect } from 'react';
 import {
   X,
   MapPin,
@@ -9,9 +10,11 @@ import {
   UserPlus,
   UserCircle,
   Lock,
+  Link2,
+  Unlink,
 } from 'lucide-react';
 import type { Person } from '../types';
-import { getGenderColor, parseYear } from '../treeUtils';
+import { getGenderColor, parseYear, isAncestor, type LinkRelation } from '../treeUtils';
 
 interface InspectorPanelProps {
   person: Person | null;
@@ -24,11 +27,65 @@ interface InspectorPanelProps {
   onAddChild: (parentId: string) => void;
   onAddSpouse: (personId: string) => void;
   onAddParent: (childId: string) => void;
+  onLinkRelation: (sourceId: string, targetId: string, relation: LinkRelation) => Promise<void> | void;
+  onUnlinkRelation: (sourceId: string, targetId: string, relation: LinkRelation) => Promise<void> | void;
   onOpenAuth: () => void;
 }
 
 export default function InspectorPanel(props: InspectorPanelProps) {
-  const { person, people, canEdit, onClose, onSelect, onEdit, onDelete, onAddChild, onAddSpouse, onAddParent, onOpenAuth } = props;
+  const {
+    person,
+    people,
+    canEdit,
+    onClose,
+    onSelect,
+    onEdit,
+    onDelete,
+    onAddChild,
+    onAddSpouse,
+    onAddParent,
+    onLinkRelation,
+    onUnlinkRelation,
+    onOpenAuth,
+  } = props;
+
+  const [linkPanelOpen, setLinkPanelOpen] = useState(false);
+  const [linkRelation, setLinkRelation] = useState<LinkRelation>('parent');
+  const [linkTargetId, setLinkTargetId] = useState('');
+  const [linking, setLinking] = useState(false);
+
+  // Reset inline link picker when switching selected person
+  useEffect(() => {
+    setLinkPanelOpen(false);
+    setLinkTargetId('');
+  }, [person?.id]);
+
+  const linkCandidates = useMemo(() => {
+    if (!person) return [];
+    return people
+      .filter((candidate) => {
+        if (candidate.id === person.id) return false;
+        if (linkRelation === 'parent') {
+          if (person.parents.includes(candidate.id)) return false;
+          if (isAncestor(people, person.id, candidate.id)) return false;
+          return true;
+        }
+        if (linkRelation === 'child') {
+          if (person.children.includes(candidate.id)) return false;
+          if (isAncestor(people, candidate.id, person.id)) return false;
+          return true;
+        }
+        // spouse
+        return !person.spouses.includes(candidate.id);
+      })
+      .sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`));
+  }, [person, people, linkRelation]);
+
+  useEffect(() => {
+    if (!linkCandidates.some((c) => c.id === linkTargetId)) {
+      setLinkTargetId(linkCandidates[0]?.id ?? '');
+    }
+  }, [linkCandidates, linkTargetId]);
 
   if (!person) return null;
 
@@ -40,8 +97,7 @@ export default function InspectorPanel(props: InspectorPanelProps) {
 
   const siblings = people.filter((p) => {
     if (p.id === person.id) return false;
-    const sharedParent = p.parents.some((pid) => person.parents.includes(pid));
-    return sharedParent;
+    return p.parents.some((pid) => person.parents.includes(pid));
   });
 
   const age = (() => {
@@ -51,6 +107,18 @@ export default function InspectorPanel(props: InspectorPanelProps) {
     const endYear = deathYear || new Date().getFullYear();
     return endYear - birthYear;
   })();
+
+  const handleLinkSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!linkTargetId || linking) return;
+    setLinking(true);
+    try {
+      await onLinkRelation(person.id, linkTargetId, linkRelation);
+      setLinkPanelOpen(false);
+    } finally {
+      setLinking(false);
+    }
+  };
 
   return (
     <div className="absolute top-16 right-4 bottom-4 w-80 z-20 glass-panel-light rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-fade-in">
@@ -64,15 +132,24 @@ export default function InspectorPanel(props: InspectorPanelProps) {
         </button>
 
         <div className="flex items-center gap-4 pr-8">
-          <div
-            className="w-16 h-16 rounded-2xl flex items-center justify-center text-xl font-bold text-white shadow-lg flex-shrink-0"
-            style={{
-              background: `linear-gradient(135deg, ${getGenderColor(person.gender)}, ${adjustColor(getGenderColor(person.gender), -40)})`,
-            }}
-          >
-            {person.firstName[0]}
-            {person.lastName[0]}
-          </div>
+          {person.avatarUrl ? (
+            <img
+              src={person.avatarUrl}
+              alt={`${person.firstName} ${person.lastName}`}
+              className="w-16 h-16 rounded-2xl object-cover shadow-lg flex-shrink-0 border-2"
+              style={{ borderColor: getGenderColor(person.gender) }}
+            />
+          ) : (
+            <div
+              className="w-16 h-16 rounded-2xl flex items-center justify-center text-xl font-bold text-white shadow-lg flex-shrink-0"
+              style={{
+                background: `linear-gradient(135deg, ${getGenderColor(person.gender)}, ${adjustColor(getGenderColor(person.gender), -40)})`,
+              }}
+            >
+              {person.firstName[0]}
+              {person.lastName[0]}
+            </div>
+          )}
           <div className="min-w-0">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white truncate">
               {person.firstName} {person.lastName}
@@ -146,7 +223,72 @@ export default function InspectorPanel(props: InspectorPanelProps) {
 
         {/* Relations */}
         <div className="space-y-4">
-          <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Relations</h3>
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Relations</h3>
+            {canEdit && people.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setLinkPanelOpen((v) => !v)}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-sky-600 dark:text-sky-400 hover:bg-sky-500/10 transition-colors"
+              >
+                <Link2 className="w-3.5 h-3.5" />
+                {linkPanelOpen ? 'Close' : 'Link Existing'}
+              </button>
+            )}
+          </div>
+
+          {canEdit && linkPanelOpen && (
+            <form
+              onSubmit={handleLinkSubmit}
+              className="p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60 space-y-2.5 animate-fade-in"
+            >
+              <div className="grid grid-cols-3 gap-1">
+                {(['parent', 'spouse', 'child'] as LinkRelation[]).map((rel) => (
+                  <button
+                    key={rel}
+                    type="button"
+                    onClick={() => setLinkRelation(rel)}
+                    className={`py-1.5 rounded-lg text-xs font-medium capitalize transition-colors ${
+                      linkRelation === rel
+                        ? 'bg-sky-500 text-white shadow-sm'
+                        : 'bg-white/70 dark:bg-slate-900/50 text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700/70'
+                    }`}
+                  >
+                    {rel}
+                  </button>
+                ))}
+              </div>
+
+              {linkCandidates.length > 0 ? (
+                <>
+                  <select
+                    aria-label="Select family member to link"
+                    value={linkTargetId}
+                    onChange={(e) => setLinkTargetId(e.target.value)}
+                    className="form-input text-xs !py-1.5"
+                  >
+                    {linkCandidates.map((c) => (
+                      <option key={c.id} value={c.id} className="bg-white dark:bg-slate-900">
+                        {c.firstName} {c.lastName}
+                        {c.birthDate ? ` (${c.birthDate})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="submit"
+                    disabled={!linkTargetId || linking}
+                    className="w-full py-1.5 rounded-lg bg-gradient-to-r from-sky-500 to-cyan-400 text-white text-xs font-semibold hover:shadow-md disabled:opacity-60 transition-all"
+                  >
+                    {linking ? 'Linking...' : `Link as ${linkRelation}`}
+                  </button>
+                </>
+              ) : (
+                <p className="text-xs text-slate-500 dark:text-slate-400 italic">
+                  No eligible people available to link as {linkRelation}.
+                </p>
+              )}
+            </form>
+          )}
 
           {parents.length > 0 && (
             <RelationGroup
@@ -154,6 +296,7 @@ export default function InspectorPanel(props: InspectorPanelProps) {
               label="Parents"
               people={parents}
               onSelect={onSelect}
+              onUnlink={canEdit ? (targetId) => onUnlinkRelation(person.id, targetId, 'parent') : undefined}
             />
           )}
 
@@ -163,6 +306,7 @@ export default function InspectorPanel(props: InspectorPanelProps) {
               label="Spouses"
               people={spouses}
               onSelect={onSelect}
+              onUnlink={canEdit ? (targetId) => onUnlinkRelation(person.id, targetId, 'spouse') : undefined}
             />
           )}
 
@@ -181,6 +325,7 @@ export default function InspectorPanel(props: InspectorPanelProps) {
               label="Children"
               people={children}
               onSelect={onSelect}
+              onUnlink={canEdit ? (targetId) => onUnlinkRelation(person.id, targetId, 'child') : undefined}
             />
           )}
 
@@ -254,11 +399,13 @@ function RelationGroup({
   label,
   people,
   onSelect,
+  onUnlink,
 }: {
   icon: React.ReactNode;
   label: string;
   people: Person[];
   onSelect: (id: string) => void;
+  onUnlink?: (targetId: string) => void;
 }) {
   return (
     <div className="space-y-2">
@@ -269,22 +416,46 @@ function RelationGroup({
       </div>
       <div className="space-y-1 pl-6">
         {people.map((p) => (
-          <button
+          <div
             key={p.id}
-            onClick={() => onSelect(p.id)}
-            className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/40 transition-colors text-left group"
+            className="flex items-center gap-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/40 transition-colors group"
           >
-            <div
-              className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white flex-shrink-0"
-              style={{ background: getGenderColor(p.gender) }}
+            <button
+              type="button"
+              onClick={() => onSelect(p.id)}
+              className="flex-1 min-w-0 flex items-center gap-2 px-2 py-1.5 text-left"
             >
-              {p.firstName[0]}
-              {p.lastName[0]}
-            </div>
-            <span className="text-sm text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white truncate">
-              {p.firstName} {p.lastName}
-            </span>
-          </button>
+              {p.avatarUrl ? (
+                <img
+                  src={p.avatarUrl}
+                  alt={`${p.firstName} ${p.lastName}`}
+                  className="w-6 h-6 rounded-full object-cover flex-shrink-0 border border-slate-200 dark:border-slate-700"
+                />
+              ) : (
+                <div
+                  className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white flex-shrink-0"
+                  style={{ background: getGenderColor(p.gender) }}
+                >
+                  {p.firstName[0]}
+                  {p.lastName[0]}
+                </div>
+              )}
+              <span className="text-sm text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white truncate">
+                {p.firstName} {p.lastName}
+              </span>
+            </button>
+            {onUnlink && (
+              <button
+                type="button"
+                onClick={() => onUnlink(p.id)}
+                title={`Unlink ${p.firstName} ${p.lastName}`}
+                aria-label={`Unlink ${p.firstName} ${p.lastName}`}
+                className="p-1.5 mr-1 rounded-md text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 opacity-70 group-hover:opacity-100 transition-all"
+              >
+                <Unlink className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         ))}
       </div>
     </div>

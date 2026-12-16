@@ -93,8 +93,10 @@ export default function Header(props: HeaderProps) {
             <GitBranch className="w-5 h-5 text-white" strokeWidth={2.5} />
           </div>
           <div className="hidden sm:block">
-            <h1 className="text-lg font-bold text-slate-900 dark:text-white leading-tight">KinTree</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Family Tree Builder</p>
+            <h1 className="text-lg font-bold text-slate-900 dark:text-white leading-tight">
+              Wambura Family Tree
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Heritage &amp; Lineage</p>
           </div>
         </div>
 
@@ -132,13 +134,21 @@ export default function Header(props: HeaderProps) {
                   }}
                   className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors text-left"
                 >
-                  <div
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0"
-                    style={{ background: p.gender === 'female' ? '#ec4899' : p.gender === 'male' ? '#0ea5e9' : '#a855f7' }}
-                  >
-                    {p.firstName[0]}
-                    {p.lastName[0]}
-                  </div>
+                  {p.avatarUrl ? (
+                    <img
+                      src={p.avatarUrl}
+                      alt={`${p.firstName} ${p.lastName}`}
+                      className="w-8 h-8 rounded-full object-cover flex-shrink-0 border border-slate-200 dark:border-slate-700"
+                    />
+                  ) : (
+                    <div
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0"
+                      style={{ background: p.gender === 'female' ? '#ec4899' : p.gender === 'male' ? '#0ea5e9' : '#a855f7' }}
+                    >
+                      {p.firstName[0]}
+                      {p.lastName[0]}
+                    </div>
+                  )}
                   <div className="min-w-0">
                     <p className="text-sm text-slate-900 dark:text-white font-medium truncate">
                       {p.firstName} {p.lastName}

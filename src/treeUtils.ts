@@ -254,3 +254,120 @@ export function calculateLayout(
 
   return nodePositions;
 }
+
+export type LinkRelation = 'parent' | 'spouse' | 'child';
+
+/** Returns true if `candidateAncestorId` is an ancestor of `personId`. */
+export function isAncestor(people: Person[], candidateAncestorId: string, personId: string): boolean {
+  const byId = new Map(people.map((p) => [p.id, p]));
+  const visited = new Set<string>();
+  const stack = [...(byId.get(personId)?.parents ?? [])];
+
+  while (stack.length > 0) {
+    const currentId = stack.pop()!;
+    if (currentId === candidateAncestorId) return true;
+    if (visited.has(currentId)) continue;
+    visited.add(currentId);
+    const parent = byId.get(currentId);
+    if (parent?.parents) {
+      stack.push(...parent.parents);
+    }
+  }
+  return false;
+}
+
+/**
+ * Computes bidirectional updates to link `targetId` as a `relation` of `sourceId`.
+ * Example: relation === 'parent' means `targetId` becomes a parent of `sourceId`.
+ */
+export function computeLinkUpdates(
+  people: Person[],
+  sourceId: string,
+  targetId: string,
+  relation: LinkRelation
+): { updated: Person[]; error?: string } {
+  if (sourceId === targetId) {
+    return { updated: [], error: 'Cannot link a person to themselves' };
+  }
+
+  const source = people.find((p) => p.id === sourceId);
+  const target = people.find((p) => p.id === targetId);
+  if (!source || !target) {
+    return { updated: [], error: 'Person not found' };
+  }
+
+  if (relation === 'parent') {
+    if (source.parents.includes(targetId)) {
+      return { updated: [], error: 'Already linked as parent' };
+    }
+    if (isAncestor(people, sourceId, targetId)) {
+      return { updated: [], error: 'Cannot link a descendant as a parent' };
+    }
+    return {
+      updated: [
+        { ...source, parents: [...new Set([...source.parents, targetId])] },
+        { ...target, children: [...new Set([...target.children, sourceId])] },
+      ],
+    };
+  }
+
+  if (relation === 'child') {
+    if (source.children.includes(targetId)) {
+      return { updated: [], error: 'Already linked as child' };
+    }
+    if (isAncestor(people, targetId, sourceId)) {
+      return { updated: [], error: 'Cannot link an ancestor as a child' };
+    }
+    return {
+      updated: [
+        { ...source, children: [...new Set([...source.children, targetId])] },
+        { ...target, parents: [...new Set([...target.parents, sourceId])] },
+      ],
+    };
+  }
+
+  // spouse
+  if (source.spouses.includes(targetId)) {
+    return { updated: [], error: 'Already linked as spouse' };
+  }
+  return {
+    updated: [
+      { ...source, spouses: [...new Set([...source.spouses, targetId])] },
+      { ...target, spouses: [...new Set([...target.spouses, sourceId])] },
+    ],
+  };
+}
+
+/**
+ * Computes bidirectional updates to remove `targetId` as a `relation` of `sourceId`.
+ */
+export function computeUnlinkUpdates(
+  people: Person[],
+  sourceId: string,
+  targetId: string,
+  relation: LinkRelation
+): Person[] {
+  const source = people.find((p) => p.id === sourceId);
+  const target = people.find((p) => p.id === targetId);
+  if (!source || !target) return [];
+
+  if (relation === 'parent') {
+    return [
+      { ...source, parents: source.parents.filter((id) => id !== targetId) },
+      { ...target, children: target.children.filter((id) => id !== sourceId) },
+    ];
+  }
+
+  if (relation === 'child') {
+    return [
+      { ...source, children: source.children.filter((id) => id !== targetId) },
+      { ...target, parents: target.parents.filter((id) => id !== sourceId) },
+    ];
+  }
+
+  // spouse
+  return [
+    { ...source, spouses: source.spouses.filter((id) => id !== targetId) },
+    { ...target, spouses: target.spouses.filter((id) => id !== sourceId) },
+  ];
+}
